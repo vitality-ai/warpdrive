@@ -4,21 +4,21 @@
 # runs them, logging at WARN. Node: wln-0 (n2-standard-2, local NVMe). Client: s3_bench on wlc. Per run: fresh data
 # dir, 60 s PUT then 60 s GET, CPU and network on the node. REPS runs, build order rotated each run.
 source ~/.cargo/env; R=${R:-~/sn}; rm -rf $R; mkdir -p $R/raw; exec > $R/driver.log 2>&1; log() { echo "$(date -u +%T) $*" | tee -a $R/progress.log; }
-REPS=${REPS:-3}; DUR=${DUR:-60}; SPECS=${SPECS:-"4096:64 65536:64 1048576:32 8388608:16"}; BUILDS=${BUILDS:-"wd-snmain wd-sn244"}
+REPS=${REPS:-3}; DUR=${DUR:-60}; SPECS=${SPECS:-"4096:64 65536:64 1048576:32 8388608:16"}; BUILDS=${BUILDS:-"wd-snmain wd-sn244"}; SRCS=${SRCS:-"main 244"}
 log "build"
-for b in main 244; do
+for b in $SRCS; do
   rm -rf ~/src-sn$b; mkdir -p ~/src-sn$b; tar xzf ~/src-$b.tgz -C ~/src-sn$b 2>/dev/null
   (cd ~/src-sn$b/server && CARGO_TARGET_DIR=~/tgt-1r cargo build --release -q --bin warp_drive) && cp ~/tgt-1r/release/warp_drive ~/bins/wd-sn$b || { log "BUILD FAILED $b"; exit 1; }
 done
-log "wd-snmain $(sha256sum ~/bins/wd-snmain | cut -c1-12) src $(cat ~/src-snmain/COMMIT) wd-sn244 $(sha256sum ~/bins/wd-sn244 | cut -c1-12) src $(cat ~/src-sn244/COMMIT) s3b-z3 $(sha256sum ~/bins/s3b-z3 | cut -c1-12)"
+log "$(for b in $SRCS; do echo -n "wd-sn$b $(sha256sum ~/bins/wd-sn$b | cut -c1-12) src $(cat ~/src-sn$b/COMMIT) "; done)s3b-z3 $(sha256sum ~/bins/s3b-z3 | cut -c1-12)"
 IPS=($(cat ~/ips.txt)); IP=${IPS[0]}; NSSH="ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -n"
 SCP="scp -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR"
 AK=AKIAIOSFODNN7EXAMPLE; SK=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
-KILL="for b in wd-244 wd-pr wd-prb wd-fe wd-z wd-redis ba wd-base wd-nat wd-v3 wd-1r wd-snmain wd-sn244; do pkill -x \$b; done"
+KILL="for b in wd-244 wd-pr wd-prb wd-fe wd-z wd-redis ba wd-base wd-nat wd-v3 wd-1r wd-snmain wd-sn244 wd-snfix; do pkill -x \$b; done"
 for ip in "${IPS[@]}"; do $NSSH $ip "$KILL"; done
-$SCP ~/bins/wd-snmain ~/bins/wd-sn244 $IP:bins/ || { log "ABORT scp"; exit 1; }
+$SCP $(for b in $SRCS; do echo -n "$HOME/bins/wd-sn$b "; done) $IP:bins/ || { log "ABORT scp"; exit 1; }
 fresh() {  # fresh <binary>
-  $NSSH $IP "$KILL; for k in \$(seq 1 60); do pgrep -x wd-snmain >/dev/null || pgrep -x wd-sn244 >/dev/null || break; sleep 1; done; for p in 9710 10710 11710; do for k in \$(seq 1 30); do ss -ltn | grep -q \":\$p \" || break; sleep 1; done; done; rm -rf /mnt/nvme/wd; mkdir -p /mnt/nvme/wd; cp ~/bins/comp_log.yaml /mnt/nvme/wd/server_log.yaml"
+  $NSSH $IP "$KILL; for k in \$(seq 1 60); do pgrep -x wd-snmain >/dev/null || pgrep -x wd-sn244 >/dev/null || pgrep -x wd-snfix >/dev/null || break; sleep 1; done; for p in 9710 10710 11710; do for k in \$(seq 1 30); do ss -ltn | grep -q \":\$p \" || break; sleep 1; done; done; rm -rf /mnt/nvme/wd; mkdir -p /mnt/nvme/wd; cp ~/bins/comp_log.yaml /mnt/nvme/wd/server_log.yaml"
   $NSSH $IP "cd /mnt/nvme/wd; ulimit -n 1048576; env WARPDRIVE_PORT=9710 WARPDRIVE_ADMIN_ACCESS_KEY=$AK WARPDRIVE_ADMIN_SECRET_KEY=$SK setsid nohup ~/bins/$1 > node.out 2>&1 < /dev/null &"
   for k in $(seq 1 120); do curl -s -m 2 -o /dev/null -w '%{http_code}' http://$IP:9710/ | grep -q '^[234]' && { sleep 3; return 0; }; sleep 1; done; return 1; }
 echo "build,size,clients,rep,phase,ops,errors,ops_per_s,mean_us,p50_us,p90_us,p99_us" > $R/summary.csv
