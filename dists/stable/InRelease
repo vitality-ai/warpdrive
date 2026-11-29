@@ -4,35 +4,35 @@ Hash: SHA512
 Origin: Vitality AI
 Label: Warpdrive
 Codename: stable
-Date: Sun, 29 Nov 2026 18:06:50 UTC
+Date: Sun, 29 Nov 2026 19:00:41 UTC
 Architectures: amd64
 Components: main
 Description: Warpdrive S3-compatible object storage
 MD5Sum:
- 9d176293d75395fbeffecedeaab03de8 686 main/binary-amd64/Packages
- 5e2f36d9426c8b1b7e4a99988ee8bfda 474 main/binary-amd64/Packages.gz
+ 817feae4949298ecec4f9a77616e0b8d 686 main/binary-amd64/Packages
+ d4f40976d77a358e0d8600e4f3eb193f 475 main/binary-amd64/Packages.gz
  8a8edf0111dc1c9cd4fbc68e920b77b5 125 main/binary-amd64/Release
 SHA1:
- 88951c0ed73f9303c4e75c2908f0fb4f8526c278 686 main/binary-amd64/Packages
- 59dfae91d294b0c24c29b782bb75bf981df275c1 474 main/binary-amd64/Packages.gz
+ 457217066b16be669475ae19e25fe4c9b80f9be3 686 main/binary-amd64/Packages
+ a3b5fb21b096245b85b52dde966ca637a08e3038 475 main/binary-amd64/Packages.gz
  9570c7e6ef6f79a794b03a214c42013fe689cf93 125 main/binary-amd64/Release
 SHA256:
- 6cace14046870d065f1c7b0ba50001f7855b73f8b5c5d96a412ea2d573417d10 686 main/binary-amd64/Packages
- ceb3ef4bcf58c7bec29678aa58ffa7a1214c546bd39bbad42aee09fdf08d0b02 474 main/binary-amd64/Packages.gz
+ b55334d0fda4fced7a429539f2a923763a74c15b25ac4037e202dddd8a0e69d8 686 main/binary-amd64/Packages
+ 155df41a939d7dd3cf8de06a6e112d7046630218c9bc438a4c1e6718e44ade93 475 main/binary-amd64/Packages.gz
  909e609b6e4e1c5967de217c6b02b8e3d8b019d42569891d5945992d19600fa3 125 main/binary-amd64/Release
 -----BEGIN PGP SIGNATURE-----
 
-iQIzBAEBCgAdFiEElhZS/fgQiDCzK9/jdpdMKgmnN7AFAmsMaboACgkQdpdMKgmn
-N7DVvhAAvRF+K+rNo/gq7S9i27VCDXakQ5eOpg/7E88gQBAlsiABr2mweVjAZs1F
-3zpaPbcUfOAZXu2aGro/5WESkUlG00Q9kYENMgD/aACPBWMZnJQcZxi5hLAsY7+U
-LVyBMkI5rX6jnBhIDSX2ig5zDoK45h+4aArDSBqjVWn0vaUq4DQv0mRCt3QeSje2
-HsHAuRB+S7jxP74meaONkIP0lJ8wkl/2usZ5kKG9l4iyTWjixF4iqLNX18car7/m
-ulhwUcfcgic++llx8Nxv+9uwqld73pQqorwjnq0ypUXMagL5qAYkQR2TwfQ//MmK
-jDQ8zLsQMIjozIFSQ8sbBekE1Etq5e+6k30MV0TvymWowams7tJUS6DEQZjcTe/R
-fuDtai+4RTnZlwZ/gSe7AVYZgi3WPOSSb4Ma8R/1Ie21BmONMcoLzFg6+IDmUrFa
-vPFGU33L7H4CeolM7WVS+G/Usg1b7nlZ90Q8Uoo7NqUzabMES4p22MWA7thHiwJX
-wveJvc/JGDBK7FTR/TVIvrGaKUj1apkZPz94cKmIjN3HtGYbIlC6eLgccznMWSqb
-cwi0oqA8F9KwLHUfgDyeDce0WMsUzO62zbNwKo00xvQMbuIDjGxYv/CDabnDUW72
-Xa4AyTmBvTR/d602zKzzosDSNT9Wtm3JPuYMq92IbCbCFZUjEsU=
-=FOwT
+iQIzBAEBCgAdFiEElhZS/fgQiDCzK9/jdpdMKgmnN7AFAmsMdloACgkQdpdMKgmn
+N7BZwBAAwRSBmpMhmUHydzlmvIhk9L8ESs7RTI1c8AtuzX3ODmr4Cf5qg5ECMOK1
+LXCiZLptrSts7JUvnay/jvXPzlp6Ahs0pyszpQ2r5SAMTQShnd+3ZHRCq5W7ATN5
+ndcyyYD76aIa7+JwEqdn0mxS9Fio7nJUy5dDSWd5XlM1bdN3TKSFmcXoTnKgnmsN
+ycFOo/HThWcsO8DJYDBC+8AHvSiSEbivSgS2whGDrM60Ljrc/4hCu6GcJVmmZCP4
+EshaKRay4FFgA2BVhJsSa4vBQ3jf6qKTHRQj03qLnT+f+l8uuR9pZZHBbf5NXErg
+zTlpxfwpVeldwi0Blg6L0LRW7DSi2Y7D21SYfN/ghxXE70+FKCFh39s9NXVe3FVq
+DpJoo3oIN1g5b3X2wqO6Ptqx0XxFo+8HUb9cj2F151q/2p9WH4dtXfada2n6c3rD
+V5AgoeXLxGBLON4gQfo2x8dBOJqtdiD0eQMnuwgMUOjhc4UPDk8hip3CvquvHU5D
+EZRT/3P0Q+xij/b0iMk9Q6gbWkPaNh5h+DzaceMVXuPIaDhaH2FpQVbgZWh4tDc+
+B/SdZdN7tsvqIcoZLM93ioIW59+nzhIjImLK8S3VxA7mRWk1ZM2+ioVPyuiRQLiz
+XDVT6sm6s5HrjGMM2KaRaOXdxFFGkeds5OMKSUZvgA04yMS0PJI=
+=KS76
 -----END PGP SIGNATURE-----
