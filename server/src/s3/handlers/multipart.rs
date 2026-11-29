@@ -949,7 +949,7 @@ pub(super) async fn s3_get_part_handler(bucket: &str, key: &str, part_num: i32, 
                     let (off, sz) = slices[idx];
                     let chunk = crate::storage::read_any(store, ctx.user_id, ctx.bucket, off, sz, locs.find(off))
                         .await.map_err(actix_web::error::ErrorInternalServerError)?;
-                    Ok(Some((Bytes::from(chunk), idx + 1)))
+                    Ok(Some((chunk, idx + 1)))
                 }
             });
 
@@ -998,7 +998,7 @@ pub(super) async fn s3_get_part_handler(bucket: &str, key: &str, part_num: i32, 
             let (off, sz) = slices[idx];
             let chunk = crate::storage::read_any(store, ctx.user_id, ctx.bucket, off, sz, locs.find(off))
                 .await.map_err(actix_web::error::ErrorInternalServerError)?;
-            Ok(Some((Bytes::from(chunk), idx + 1)))
+            Ok(Some((chunk, idx + 1)))
         }
     });
 

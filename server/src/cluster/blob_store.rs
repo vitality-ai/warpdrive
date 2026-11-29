@@ -193,7 +193,7 @@ struct BlobCache {
     budget: usize,
     used: usize,
     tick: u64,
-    entries: HashMap<(String, String, String), (Arc<Vec<u8>>, u64)>,
+    entries: HashMap<(String, String, String), (bytes::Bytes, u64)>,
     /// Last-use tick -> key, oldest first.
     order: std::collections::BTreeMap<u64, (String, String, String)>,
 }
@@ -203,19 +203,19 @@ impl BlobCache {
         Self { budget, used: 0, tick: 0, entries: HashMap::new(), order: std::collections::BTreeMap::new() }
     }
 
-    fn get(&mut self, k: &(String, String, String)) -> Option<Arc<Vec<u8>>> {
+    fn get(&mut self, k: &(String, String, String)) -> Option<bytes::Bytes> {
         self.tick += 1;
         let tick = self.tick;
         let (bytes, last) = self.entries.get_mut(k)?;
         let old = std::mem::replace(last, tick);
-        let bytes = Arc::clone(bytes);
+        let bytes = bytes.clone();
         if let Some(key) = self.order.remove(&old) {
             self.order.insert(tick, key);
         }
         Some(bytes)
     }
 
-    fn insert(&mut self, k: (String, String, String), v: Arc<Vec<u8>>) {
+    fn insert(&mut self, k: (String, String, String), v: bytes::Bytes) {
         if v.len() > self.budget || self.entries.contains_key(&k) {
             return;
         }
@@ -249,7 +249,7 @@ impl ClusterBlobStore {
     }
 
     /// The bytes of the blob at `base`.
-    fn blob_bytes(&self, user_id: &str, bucket: &str, base: u64, placement: BlobPlacement) -> Result<Arc<Vec<u8>>, Error> {
+    fn blob_bytes(&self, user_id: &str, bucket: &str, base: u64, placement: BlobPlacement) -> Result<bytes::Bytes, Error> {
         let cache_key = (user_id.to_string(), bucket.to_string(), format!("{base:x}@{}", placement.wire_key));
         if let Some(bytes) = self.cache.lock().get(&cache_key) {
             return Ok(bytes);
@@ -258,8 +258,8 @@ impl ClusterBlobStore {
         let (user, ib) = (user_id.to_string(), blob_bucket(bucket));
         let bytes = bridge::run(move || async move { read_blob(&state, &user, &ib, &placement).await.map_err(|e| e.to_string()) })
             .map_err(ErrorInternalServerError)?;
-        let bytes = Arc::new(bytes);
-        self.cache.lock().insert(cache_key, Arc::clone(&bytes));
+        let bytes = bytes::Bytes::from(bytes);
+        self.cache.lock().insert(cache_key, bytes.clone());
         Ok(bytes)
     }
 }
@@ -328,18 +328,22 @@ impl Storage for ClusterBlobStore {
     /// A cache hit answers in place. A miss returns the shard reads as a
     /// future, so a GET awaits them on its HTTP worker instead of blocking
     /// a pool thread that blocks a bridge thread.
-    fn read_async(&self, user_id: &str, bucket: &str, offset: u64, size: u64) -> Option<futures::future::LocalBoxFuture<'static, Result<Vec<u8>, String>>> {
+    fn read_async(&self, user_id: &str, bucket: &str, offset: u64, size: u64) -> Option<futures::future::LocalBoxFuture<'static, Result<bytes::Bytes, String>>> {
         self.read_located_async(user_id, bucket, offset, size, None)
     }
 
-    fn read_located_async(&self, user_id: &str, bucket: &str, offset: u64, size: u64, loc: Option<&crate::storage::Locator>) -> Option<futures::future::LocalBoxFuture<'static, Result<Vec<u8>, String>>> {
-        let slice = move |base: u64, bytes: &[u8]| -> Result<Vec<u8>, String> {
+    fn read_located_async(&self, user_id: &str, bucket: &str, offset: u64, size: u64, loc: Option<&crate::storage::Locator>) -> Option<futures::future::LocalBoxFuture<'static, Result<bytes::Bytes, String>>> {
+        // A view into the cached blob, not a copy of it.
+        let slice = move |base: u64, bytes: &bytes::Bytes| -> Result<bytes::Bytes, String> {
             let start = (offset - base) as usize;
             let end = start + size as usize;
-            bytes.get(start..end).map(<[u8]>::to_vec).ok_or_else(|| format!("range {offset:#x}+{size} runs past its blob at {base:#x} ({} bytes)", bytes.len()))
+            if end > bytes.len() {
+                return Err(format!("range {offset:#x}+{size} runs past its blob at {base:#x} ({} bytes)", bytes.len()));
+            }
+            Ok(bytes.slice(start..end))
         };
         if size == 0 {
-            return Some(Box::pin(std::future::ready(Ok(Vec::new()))));
+            return Some(Box::pin(std::future::ready(Ok(bytes::Bytes::new()))));
         }
         let (base, placement) = match located(loc, bucket, offset) {
             Ok(x) => x,
@@ -354,8 +358,8 @@ impl Storage for ClusterBlobStore {
         };
         let (user, ib, cache) = (user_id.to_string(), blob_bucket(bucket), Arc::clone(&self.cache));
         Some(Box::pin(async move {
-            let bytes = Arc::new(read_blob(&state, &user, &ib, &placement).await.map_err(|e| e.to_string())?);
-            cache.lock().insert(cache_key, Arc::clone(&bytes));
+            let bytes = bytes::Bytes::from(read_blob(&state, &user, &ib, &placement).await.map_err(|e| e.to_string())?);
+            cache.lock().insert(cache_key, bytes.clone());
             slice(base, &bytes)
         }))
     }
@@ -370,6 +374,17 @@ impl Storage for ClusterBlobStore {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_cached_blob_is_handed_out_shared_not_copied() {
+        let mut cache = BlobCache::new(4 << 20);
+        let k = ("u".to_string(), "b".to_string(), "0@x".to_string());
+        let blob = bytes::Bytes::from(vec![1u8; 1 << 20]);
+        cache.insert(k.clone(), blob.clone());
+        let hit = cache.get(&k).unwrap();
+        assert_eq!(hit.as_ptr(), blob.as_ptr(), "a hit is the cached buffer");
+        assert_eq!(hit.slice(10..20).as_ptr(), blob[10..].as_ptr(), "a slice is a view into it");
+    }
 
     #[test]
     fn a_row_claims_its_blob_once() {
@@ -435,15 +450,15 @@ mod tests {
     fn the_cache_evicts_least_recently_used_first_and_stays_within_budget() {
         let k = |n: &str| ("u".to_string(), "b".to_string(), n.to_string());
         let mut c = BlobCache::new(30);
-        c.insert(k("a"), Arc::new(vec![0; 10]));
-        c.insert(k("b"), Arc::new(vec![0; 10]));
-        c.insert(k("c"), Arc::new(vec![0; 10]));
+        c.insert(k("a"), bytes::Bytes::from(vec![0; 10]));
+        c.insert(k("b"), bytes::Bytes::from(vec![0; 10]));
+        c.insert(k("c"), bytes::Bytes::from(vec![0; 10]));
         assert!(c.get(&k("a")).is_some(), "touching a makes b the oldest");
-        c.insert(k("d"), Arc::new(vec![0; 10]));
+        c.insert(k("d"), bytes::Bytes::from(vec![0; 10]));
         assert!(c.get(&k("b")).is_none(), "b was evicted");
         assert!(c.get(&k("a")).is_some() && c.get(&k("c")).is_some() && c.get(&k("d")).is_some());
         assert_eq!(c.used, 30);
-        c.insert(k("huge"), Arc::new(vec![0; 31]));
+        c.insert(k("huge"), bytes::Bytes::from(vec![0; 31]));
         assert!(c.get(&k("huge")).is_none(), "a blob over the budget isn't cached");
     }
 

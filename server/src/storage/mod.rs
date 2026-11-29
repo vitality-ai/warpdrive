@@ -73,7 +73,7 @@ pub trait Storage: Send + Sync {
         None
     }
 
-    fn read_async(&self, _user_id: &str, _bucket: &str, _offset: u64, _size: u64) -> Option<futures::future::LocalBoxFuture<'static, Result<Vec<u8>, String>>> {
+    fn read_async(&self, _user_id: &str, _bucket: &str, _offset: u64, _size: u64) -> Option<futures::future::LocalBoxFuture<'static, Result<bytes::Bytes, String>>> {
         None
     }
 
@@ -85,7 +85,7 @@ pub trait Storage: Send + Sync {
     }
 
     /// `read_async` with the chunk's locator, as `read_located`.
-    fn read_located_async(&self, user_id: &str, bucket: &str, offset: u64, size: u64, _loc: Option<&Locator>) -> Option<futures::future::LocalBoxFuture<'static, Result<Vec<u8>, String>>> {
+    fn read_located_async(&self, user_id: &str, bucket: &str, offset: u64, size: u64, _loc: Option<&Locator>) -> Option<futures::future::LocalBoxFuture<'static, Result<bytes::Bytes, String>>> {
         self.read_async(user_id, bucket, offset, size)
     }
 }
@@ -108,11 +108,11 @@ pub fn object_store() -> Arc<dyn Storage> {
 
 /// Reads through the store's async path when it has one (the cluster: the
 /// read is awaited on this worker), else on the blocking pool.
-pub async fn read_any(store: Arc<dyn Storage>, user_id: String, bucket: String, offset: u64, size: u64, loc: Option<Locator>) -> Result<Vec<u8>, String> {
+pub async fn read_any(store: Arc<dyn Storage>, user_id: String, bucket: String, offset: u64, size: u64, loc: Option<Locator>) -> Result<bytes::Bytes, String> {
     if let Some(fut) = store.read_located_async(&user_id, &bucket, offset, size, loc.as_ref()) {
         return fut.await;
     }
-    actix_web::web::block(move || store.read_located(&user_id, &bucket, offset, size, loc.as_ref()).map_err(|e| e.to_string()))
+    actix_web::web::block(move || store.read_located(&user_id, &bucket, offset, size, loc.as_ref()).map(bytes::Bytes::from).map_err(|e| e.to_string()))
         .await
         .map_err(|e| format!("blocking read task failed: {e}"))?
 }
@@ -132,7 +132,7 @@ pub async fn write_any(store: Arc<dyn Storage>, user_id: String, bucket: String,
 pub async fn read_extents_any(store: Arc<dyn Storage>, user_id: &str, bucket: &str, extents: &[(u64, u64)], locs: &Locators) -> Result<Vec<u8>, String> {
     let mut out = Vec::with_capacity(extents.iter().map(|(_, n)| *n as usize).sum());
     for &(offset, size) in extents {
-        out.extend(read_any(Arc::clone(&store), user_id.to_string(), bucket.to_string(), offset, size, locs.find(offset)).await?);
+        out.extend_from_slice(&read_any(Arc::clone(&store), user_id.to_string(), bucket.to_string(), offset, size, locs.find(offset)).await?);
     }
     Ok(out)
 }
