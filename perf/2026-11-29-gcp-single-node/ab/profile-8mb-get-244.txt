@@ -1,0 +1,25 @@
+    26.23%  [.] 0x00000000001af18c
+
+    16.43%  [k] rep_movs_alternative
+
+    15.22%  [.] 0x00000000001af12d
+
+    12.26%  [k] clear_page_erms
+
+
+     6.80%  [.] 0x00000000001afaba
+               0x7def4ea949e2
+               0x7def4eb2685f
+     2.69%  [k] __filemap_add_folio
+
+
+     1.66%  [k] _raw_spin_unlock_irqrestore
+
+
+     0.90%  [k] folio_mark_accessed
+               0x7def4ea949e2
+               0x7def4eb2685f
+     0.58%  [k] xas_descend
+     0.54%  [k] handle_softirqs
+     0.45%  [k] filemap_add_folio
+     0.45%  [k] mem_cgroup_commit_charge
