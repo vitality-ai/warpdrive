@@ -1,14 +1,7 @@
 # Developer's Guide
 
 WarpDrive runs as a **single node** by default: start the binary with no peers
-and it serves S3 on port 9710. A single node is a one-member cluster. It runs
-the same engine as a multi-node cluster, with each object stored once (RS(1,0)).
-When you want redundancy, run a **cluster**: the same binary, started with a
-list of peers, erasure-codes every object across the nodes.
-
-**Both serve the exact same S3 URL** (`/s3/...`, or root; see
-[4. Verify with boto3](#4-verify-with-boto3)). A client never needs to know
-whether it's talking to one node or a cluster.
+and it serves S3 on port 9710. For redundancy, run a **cluster** (step 5).
 
 ## Local Setup
 
@@ -90,9 +83,7 @@ s3.put_object(Bucket='test-bucket', Key='hello.txt', Body=b'Hello, WarpDrive!')
 print(s3.get_object(Bucket='test-bucket', Key='hello.txt')['Body'].read())
 ```
 
-The same code works against a cluster (step 5). Any node can serve it: there's
-no dedicated coordinator, so point `endpoint_url` at any node's port.
-(`/cluster/s3/...` still works too, kept for tooling that already targets it.)
+On a cluster, point `endpoint_url` at any node.
 
 ---
 

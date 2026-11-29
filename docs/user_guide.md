@@ -21,7 +21,7 @@
 
 ## Getting Started
 
-Warpdrive is S3-compatible. Any client or library that speaks S3 follows the same semantics. The example below uses **boto3**, and works identically whether the server is running single-node or as a [distributed cluster](#distributed-mode) — same URL, same client code either way; which engine answers it is a server-startup decision, not something the client specifies.
+WarpDrive is S3-compatible. The example below uses **boto3**.
 
 ```bash
 pip install boto3
@@ -72,9 +72,8 @@ For advanced usage and development details, see the [Developer's Documentation](
 
 ## Distributed Mode
 
-Everything above works the same on a single node, the default, and on a
-cluster. See [`docs/setup.md`](setup.md#5-run-a-cluster) to get a local cluster
-running in one command. This section covers the distributed engine itself: a multi-node,
+See [`docs/setup.md`](setup.md#5-run-a-cluster) to get a local cluster running
+in one command. This section covers the distributed engine itself: a multi-node,
 erasure-coded cluster, S3-compatible end to end. Full architecture, diagrams,
 and measured results: [Technical Architecture](Technical-Architecture.md) and
 [v1.0.0 Results](benchmarks/v1.0.0-results.md).
