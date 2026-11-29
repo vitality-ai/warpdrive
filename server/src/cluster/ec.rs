@@ -42,6 +42,12 @@ pub trait ErasureCoder: Send + Sync {
     /// `k+m` shards are present (`None` for missing ones). Needs at least `k`.
     fn decode(&self, shards: &[Option<Vec<u8>>], original_len: usize) -> Result<Vec<u8>, EcError>;
 
+    /// `decode`, taking the shards by value: no copy of the shard set, and
+    /// with k = 1 the one data shard is the object, returned as is.
+    fn decode_owned(&self, shards: Vec<Option<Vec<u8>>>, original_len: usize) -> Result<Vec<u8>, EcError> {
+        self.decode(&shards, original_len)
+    }
+
     /// Given exactly `k` pre-chunked, equal-size data shards — e.g. the `k`
     /// content-aware bins `fac_core::construct_stripes` produces, not a
     /// flat-buffer split — computes `m` parity shards and returns all
@@ -60,16 +66,36 @@ pub trait ErasureCoder: Send + Sync {
 pub struct ReedSolomonCoder {
     k: usize,
     m: usize,
-    rs: ReedSolomon,
+    /// `None` for `m == 0`: no parity, the data shards alone (a single node
+    /// is RS(1,0)).
+    rs: Option<ReedSolomon>,
 }
 
 impl ReedSolomonCoder {
     pub fn new(k: usize, m: usize) -> Result<Self, EcError> {
-        if k == 0 || m == 0 {
-            return Err(EcError::Config("k and m must both be >= 1".into()));
+        if k == 0 {
+            return Err(EcError::Config("k must be >= 1".into()));
         }
-        let rs = ReedSolomon::new(k, m).map_err(|e| EcError::Config(format!("{e:?}")))?;
+        let rs = if m == 0 { None } else { Some(ReedSolomon::new(k, m).map_err(|e| EcError::Config(format!("{e:?}")))?) };
         Ok(Self { k, m, rs })
+    }
+
+    /// Computes parity into `shards` (k data then m parity), if there is any.
+    fn add_parity(&self, shards: &mut [Vec<u8>]) -> Result<(), EcError> {
+        match &self.rs {
+            Some(rs) => rs.encode(shards).map_err(|e| EcError::Codec(format!("{e:?}"))),
+            None => Ok(()),
+        }
+    }
+
+    /// Fills in missing data shards from parity. Without parity every data
+    /// shard has to be present.
+    fn reconstruct(&self, shards: &mut [Option<Vec<u8>>]) -> Result<(), EcError> {
+        match &self.rs {
+            Some(rs) => rs.reconstruct_data(shards).map_err(|e| EcError::Codec(format!("{e:?}"))),
+            None if shards.iter().take(self.k).all(|s| s.is_some()) => Ok(()),
+            None => Err(EcError::TooFewShards),
+        }
     }
 }
 
@@ -93,9 +119,7 @@ impl ErasureCoder for ReedSolomonCoder {
             shards.push(vec![0u8; shard_len]);
         }
 
-        self.rs
-            .encode(&mut shards)
-            .map_err(|e| EcError::Codec(format!("{e:?}")))?;
+        self.add_parity(&mut shards)?;
 
         Ok(EncodedObject { shards, original_len })
     }
@@ -106,10 +130,20 @@ impl ErasureCoder for ReedSolomonCoder {
             return Err(EcError::TooFewShards);
         }
 
-        let mut shards: Vec<Option<Vec<u8>>> = shards.to_vec();
-        self.rs
-            .reconstruct_data(&mut shards)
-            .map_err(|e| EcError::Codec(format!("{e:?}")))?;
+        self.decode_owned(shards.to_vec(), original_len)
+    }
+
+    fn decode_owned(&self, mut shards: Vec<Option<Vec<u8>>>, original_len: usize) -> Result<Vec<u8>, EcError> {
+        let present = shards.iter().filter(|s| s.is_some()).count();
+        if present < self.k {
+            return Err(EcError::TooFewShards);
+        }
+        self.reconstruct(&mut shards)?;
+        if self.k == 1 {
+            let mut data = shards.swap_remove(0).expect("reconstruct_data fills in all data shards");
+            data.truncate(original_len);
+            return Ok(data);
+        }
 
         let mut data = Vec::with_capacity(original_len);
         for shard in shards.iter().take(self.k) {
@@ -135,9 +169,7 @@ impl ErasureCoder for ReedSolomonCoder {
         for _ in 0..self.m {
             data_shards.push(vec![0u8; shard_len]);
         }
-        self.rs
-            .encode(&mut data_shards)
-            .map_err(|e| EcError::Codec(format!("{e:?}")))?;
+        self.add_parity(&mut data_shards)?;
         Ok(data_shards)
     }
 
@@ -147,9 +179,7 @@ impl ErasureCoder for ReedSolomonCoder {
             return Err(EcError::TooFewShards);
         }
         let mut shards: Vec<Option<Vec<u8>>> = shards.to_vec();
-        self.rs
-            .reconstruct_data(&mut shards)
-            .map_err(|e| EcError::Codec(format!("{e:?}")))?;
+        self.reconstruct(&mut shards)?;
         Ok(shards
             .into_iter()
             .take(self.k)
@@ -229,5 +259,43 @@ mod tests {
         let coder = ReedSolomonCoder::new(3, 2).unwrap();
         let bins = vec![b"only one bin".to_vec()];
         assert!(matches!(coder.encode_shards(bins), Err(EcError::Config(_))));
+    }
+
+    #[test]
+    fn decoding_owned_shards_with_one_data_shard_returns_that_buffer() {
+        for (k, m) in [(1, 0), (1, 2)] {
+            let coder = ReedSolomonCoder::new(k, m).unwrap();
+            let enc = coder.encode(&vec![7u8; 1 << 20]).unwrap();
+            let shards: Vec<Option<Vec<u8>>> = enc.shards.into_iter().map(Some).collect();
+            let ptr = shards[0].as_ref().unwrap().as_ptr();
+            let out = coder.decode_owned(shards, enc.original_len).unwrap();
+            assert_eq!(out.len(), 1 << 20);
+            assert_eq!(out.as_ptr(), ptr, "RS({k},{m}): the data shard is the object, not copied");
+        }
+    }
+
+    #[test]
+    fn decoding_owned_shards_matches_decode_with_a_shard_missing() {
+        let coder = ReedSolomonCoder::new(3, 2).unwrap();
+        let data: Vec<u8> = (0..100_003u32).map(|i| (i * 31 % 251) as u8).collect();
+        let enc = coder.encode(&data).unwrap();
+        let mut shards: Vec<Option<Vec<u8>>> = enc.shards.into_iter().map(Some).collect();
+        shards[1] = None;
+        assert_eq!(coder.decode(&shards, enc.original_len).unwrap(), data);
+        assert_eq!(coder.decode_owned(shards, enc.original_len).unwrap(), data);
+    }
+
+    #[test]
+    fn rs_1_0_is_the_data_itself_and_needs_it_all() {
+        let coder = ReedSolomonCoder::new(1, 0).unwrap();
+        let enc = coder.encode(b"hello world").unwrap();
+        assert_eq!(enc.shards, vec![b"hello world".to_vec()], "one shard, no parity");
+        assert_eq!(coder.decode(&[Some(enc.shards[0].clone())], enc.original_len).unwrap(), b"hello world");
+        assert!(matches!(coder.decode(&[None], enc.original_len), Err(EcError::TooFewShards)));
+        let k2 = ReedSolomonCoder::new(2, 0).unwrap();
+        let enc = k2.encode(b"abcde").unwrap();
+        assert_eq!(enc.shards.len(), 2);
+        assert_eq!(k2.decode(&enc.shards.iter().cloned().map(Some).collect::<Vec<_>>(), 5).unwrap(), b"abcde");
+        assert!(ReedSolomonCoder::new(0, 1).is_err());
     }
 }

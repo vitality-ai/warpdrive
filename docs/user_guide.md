@@ -10,7 +10,7 @@
 - [Getting Started](#getting-started)
   - [Configuration](#configuration)
 - [Demo and Examples](#demo-and-examples)
-- [Distributed Mode (default)](#distributed-mode-default)
+- [Distributed Mode](#distributed-mode)
   - [Starting a cluster](#starting-a-cluster)
   - [Node address and port configuration](#node-address-and-port-configuration)
   - [Basic PUT/GET/DELETE](#basic-putgetdelete)
@@ -21,7 +21,7 @@
 
 ## Getting Started
 
-Warpdrive is S3-compatible. Any client or library that speaks S3 follows the same semantics. The example below uses **boto3**, and works identically whether the server is running single-node or as a [distributed cluster](#distributed-mode-default) — same URL, same client code either way; which engine answers it is a server-startup decision, not something the client specifies.
+WarpDrive is S3-compatible. The example below uses **boto3**.
 
 ```bash
 pip install boto3
@@ -70,12 +70,10 @@ For advanced usage and development details, see the [Developer's Documentation](
 
 ---
 
-## Distributed Mode (default)
+## Distributed Mode
 
-Everything above is single-node mode, which still exists but is no longer the
-recommended way to run WarpDrive — see
-[`docs/setup.md`](setup.md#3-run-a-cluster) to get a local cluster running in
-one command. This section covers the distributed engine itself: a multi-node,
+See [`docs/setup.md`](setup.md#5-run-a-cluster) to get a local cluster running
+in one command. This section covers the distributed engine itself: a multi-node,
 erasure-coded cluster, S3-compatible end to end. Full architecture, diagrams,
 and measured results: [Technical Architecture](Technical-Architecture.md) and
 [v1.0.0 Results](benchmarks/v1.0.0-results.md).
@@ -104,10 +102,8 @@ parity shard — full mirroring, set `WARPDRIVE_RS_K=1 WARPDRIVE_RS_M=1`).
 **This tolerates 1 node down for reads only** — WarpDrive's write quorum is
 `k+1` whenever `m == k` (`required_write_acks` in `coordinator.rs`, matching
 MinIO's own rule for this edge case), which for `RS(1,1)` means both nodes
-must be up for a PUT or DELETE to succeed. There's no "1-node cluster":
-erasure coding always needs at least 1 parity shard to compute anything, so
-a single, unreplicated node is single-node mode (see "Getting Started"
-above), not a degenerate cluster.
+must be up for a PUT or DELETE to succeed. A single node is a one-member
+cluster with RS(1,0): the same engine, each object stored once, no parity.
 
 A node can also join a running cluster later instead of being listed up
 front — either by having an existing node announce it:

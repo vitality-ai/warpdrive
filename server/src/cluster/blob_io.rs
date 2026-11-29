@@ -109,5 +109,5 @@ pub async fn read_blob(state: &ClusterState, user_id: &str, bucket: &str, p: &Bl
         return Err(ErrorInternalServerError(format!("read quorum not met: {present}/{} shards available", p.k)));
     }
     let decoder = super::ec::ReedSolomonCoder::new(p.k, p.m).map_err(|e| ErrorInternalServerError(e.to_string()))?;
-    decoder.decode(&shards, p.len as usize).map_err(|e| ErrorInternalServerError(e.to_string()))
+    decoder.decode_owned(shards, p.len as usize).map_err(|e| ErrorInternalServerError(e.to_string()))
 }

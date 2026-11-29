@@ -532,7 +532,7 @@ pub async fn s3_get_object_handler(
             let read = match store.read_located_async(&ctx.user_id, &ctx.bucket, off, sz, loc.as_ref()) {
                 Some(fut) => fut.await,
                 None => web::block(move || {
-                    store.read_located(&ctx.user_id, &ctx.bucket, off, sz, loc.as_ref()).map_err(|e| e.to_string())
+                    store.read_located(&ctx.user_id, &ctx.bucket, off, sz, loc.as_ref()).map(Bytes::from).map_err(|e| e.to_string())
                 }).await
                 .map_err(|e| {
                     error!("GetObject stream: task failed bucket={} key={} idx={}: {:?}", bucket_log, key_log, idx, e);
@@ -544,7 +544,7 @@ pub async fn s3_get_object_handler(
                 error!("GetObject stream: read error bucket={} key={} idx={}: {}", bucket_log, key_log, idx, msg);
                 actix_web::error::ErrorInternalServerError(msg)
             })?;
-            Ok(Some((Bytes::from(chunk), idx + 1)))
+            Ok(Some((chunk, idx + 1)))
         }
     });
 
