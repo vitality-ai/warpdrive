@@ -104,10 +104,8 @@ parity shard — full mirroring, set `WARPDRIVE_RS_K=1 WARPDRIVE_RS_M=1`).
 **This tolerates 1 node down for reads only** — WarpDrive's write quorum is
 `k+1` whenever `m == k` (`required_write_acks` in `coordinator.rs`, matching
 MinIO's own rule for this edge case), which for `RS(1,1)` means both nodes
-must be up for a PUT or DELETE to succeed. There's no "1-node cluster":
-erasure coding always needs at least 1 parity shard to compute anything, so
-a single, unreplicated node is single-node mode (see "Getting Started"
-above), not a degenerate cluster.
+must be up for a PUT or DELETE to succeed. A single node is a one-member
+cluster with RS(1,0): the same engine, each object stored once, no parity.
 
 A node can also join a running cluster later instead of being listed up
 front — either by having an existing node announce it:

@@ -75,10 +75,8 @@ parity-shard count explicitly — the smallest *redundant* config is `1 1`
 **This one tolerates a node down for reads only, not writes**: write quorum
 is `k+1` whenever `m == k` (MinIO's own rule for this edge case — see
 `required_write_acks` in `coordinator.rs`), which for `RS(1,1)` is `2` —
-i.e. *both* nodes. WarpDrive's distributed engine always requires at least
-1 parity shard (`m >= 1`) to compute, so two mirrored nodes is the floor;
-there's no "1-node cluster" mode — a single, unreplicated node is
-single-node mode (below), not a degenerate cluster.
+i.e. *both* nodes. A single node is a one-member cluster with RS(1,0)
+(see "Single node" below).
 
 Each node listens on its own port starting at `9710` (`9710`, `9711`, ...).
 Credentials default to `adminkey` / `adminsecretkey123456` for SigV4 auth —
@@ -135,13 +133,14 @@ tooling that already targets it explicitly.)
 
 ---
 
-## Single-node mode (not the default)
+## Single node
 
-The same binary, started without `WARPDRIVE_PEERS`, at the same `/s3/...`
-URL as above — no separate mode to learn, just a different startup
-decision. Not recommended for new setups (use the cluster above), but
-still fully supported for a local scratch instance or anything that
-genuinely doesn't need multi-node redundancy.
+The same binary, started without `WARPDRIVE_PEERS` or `WARPDRIVE_JOIN_VIA`, at
+the same `/s3/...` URL as above. A single node is a one-member cluster: it runs
+the cluster engine with RS(1,0) (each object stored once, no parity), RocksDB
+metadata and 64 MB segment files. Its own shards stay in process, so it makes
+no network calls to itself. Set `WARPDRIVE_RS_K` and `WARPDRIVE_RS_M` to choose
+another layout.
 
 ```bash
 cd server
@@ -151,11 +150,26 @@ WARPDRIVE_ADMIN_SECRET_KEY=adminsecretkey123456 \
   ./target/release/warp_drive
 ```
 
-Must be started from the `server/` directory (it looks for `server_log.yaml`
-and needs writable `logs/` and `storage/` subdirectories). Verify with the
-exact same boto3 snippet above (`endpoint_url='http://localhost:9710/s3'`) —
-`create_bucket` also works here, since single-node mode has a real bucket
-registry (the cluster engine doesn't, by design — see the User Guide).
+Start it from the `server/` directory (it looks for `server_log.yaml` and needs
+a writable `logs/` directory). Verify with the same boto3 snippet above
+(`endpoint_url='http://localhost:9710/s3'`).
+
+### Upgrading a single node from an earlier build
+
+There is no migration for single-node data until the full release. Earlier
+builds ran a separate single-node engine, with SQLite metadata
+(`metadata/metadata.sqlite`, or `DB_FILE`). This build doesn't read it. If it
+finds that database and no cluster metadata beside it, it refuses to start and
+says so, instead of coming up empty beside your old objects.
+
+To upgrade:
+
+1. Copy your objects out with any S3 tool while the old build is still running,
+   for example `aws s3 sync s3://<bucket> ./backup --endpoint-url http://localhost:9710/s3`.
+2. Stop the old build, and move `metadata/` and `storage/` out of the server directory.
+3. Start the new build and copy the objects back in.
+
+Clusters upgrade in place: their data format is unchanged.
 
 ---
 
