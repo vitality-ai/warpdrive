@@ -174,6 +174,21 @@
       transition: opacity .15s;
     }
     .btn-primary:hover { opacity: .85; text-decoration: none; }
+    .beta-callout {
+      margin-top: 28px;
+      padding: 16px 20px;
+      border: 1px solid var(--accent-dim);
+      background: var(--accent-bg);
+      border-radius: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 20px;
+      max-width: 760px;
+    }
+    .beta-callout p { margin: 0; flex: 1 1 320px; font-size: 15px; line-height: 1.55; color: var(--text); }
+    .beta-callout p small { display: block; margin-top: 6px; font-size: 13px; color: var(--muted); }
+    .beta-callout strong { color: var(--accent); }
     .btn-outline {
       display: inline-flex;
       align-items: center;
@@ -593,6 +608,15 @@
         <a class="btn-outline" href="characterization/v1.0.0-results.html">
           View distributed engine results
         </a>
+      </div>
+      <div class="beta-callout" id="beta">
+        <p>
+          <strong>WarpDrive is in beta testing.</strong> Try it on your workloads, and join our Discord to ask
+          questions, report problems, and talk to the team.
+          <small>Upgrading a single node from an earlier build? Its data isn't migrated during the beta.
+          <a href="https://github.com/vitality-ai/warpdrive/blob/main/docs/setup.md#upgrading-a-single-node-from-an-earlier-build" target="_blank" rel="noopener">How to upgrade</a>.</small>
+        </p>
+        <a class="btn-primary" href="https://discord.gg/ZrxZnE87X" target="_blank" rel="noopener">Join the beta on Discord</a>
       </div>
     </div>
 
