@@ -1,19 +1,19 @@
 Origin: Vitality AI
 Label: Warpdrive
 Codename: stable
-Date: Mon, 23 Nov 2026 12:30:19 UTC
+Date: Sun, 29 Nov 2026 18:06:50 UTC
 Architectures: amd64
 Components: main
 Description: Warpdrive S3-compatible object storage
 MD5Sum:
- 29f03417fdf6be44b784155fc9b140da 686 main/binary-amd64/Packages
- cabfff8cf91d39fb47d0a8202e8c7dd2 474 main/binary-amd64/Packages.gz
+ 9d176293d75395fbeffecedeaab03de8 686 main/binary-amd64/Packages
+ 5e2f36d9426c8b1b7e4a99988ee8bfda 474 main/binary-amd64/Packages.gz
  8a8edf0111dc1c9cd4fbc68e920b77b5 125 main/binary-amd64/Release
 SHA1:
- 72a354c7f9f682087826b3a52a85061f77898e21 686 main/binary-amd64/Packages
- 7298c24f7fb6b9756c9ef8fcddf696f6b038b84e 474 main/binary-amd64/Packages.gz
+ 88951c0ed73f9303c4e75c2908f0fb4f8526c278 686 main/binary-amd64/Packages
+ 59dfae91d294b0c24c29b782bb75bf981df275c1 474 main/binary-amd64/Packages.gz
  9570c7e6ef6f79a794b03a214c42013fe689cf93 125 main/binary-amd64/Release
 SHA256:
- 752492764be444abd6f8e7c92b41b0365c89821a7211ff64cc9ecbf67b15579f 686 main/binary-amd64/Packages
- 1d061166cb7153742303462b5baca6a1e5b4f5474679dc416c5fb3965befeca2 474 main/binary-amd64/Packages.gz
+ 6cace14046870d065f1c7b0ba50001f7855b73f8b5c5d96a412ea2d573417d10 686 main/binary-amd64/Packages
+ ceb3ef4bcf58c7bec29678aa58ffa7a1214c546bd39bbad42aee09fdf08d0b02 474 main/binary-amd64/Packages.gz
  909e609b6e4e1c5967de217c6b02b8e3d8b019d42569891d5945992d19600fa3 125 main/binary-amd64/Release
