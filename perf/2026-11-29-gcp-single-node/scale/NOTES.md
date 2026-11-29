@@ -50,7 +50,7 @@ Mean of 2 runs, ops/s, and server cores used:
 | 8 | 354 | 1,883 | 358 | 1,884 | 3.1 / 2.6 | 2.0 |
 
 4. **Up to 4 vCPUs, 1 MB scales like 4 KB.** PUT and GET use every vCPU at 1 and 2, and PUT gains 1.6x from the
-   second hyperthread (copies and hashing overlap better than at 4 KB).
+   second hyperthread (not profiled, so the reason isn't known).
 5. **From 4 vCPUs on, the limits are outside the server.** The server has idle CPU (2.6 to 3.4 cores used of 4 or 8).
    - GET flattens at 1,883 ops/s, 1.97 GB/s, 15.8 Gb/s: the n2-standard-8's 16 Gb/s network egress cap.
    - PUT flattens at about 355 ops/s because both client VMs are at 1.96 to 1.98 of their 2 vCPUs (signing and
@@ -61,8 +61,8 @@ Mean of 2 runs, ops/s, and server cores used:
 
 ## What this means
 
-- For small objects a node scales with cores: plan about 3,100 GETs/s and 2,000 PUTs/s per physical core at 4 KB,
-  up to the disk's sync rate for PUTs (reached at about 11,000 PUTs/s on one local NVMe).
+- For small objects a node scales with cores: about 6,200 GETs/s and 4,100 PUTs/s per physical core at 4 KB
+  (both hyperthreads), until PUTs reach the disk's sync rate (about 11,000 PUTs/s on one local NVMe here).
 - PUTs are the first to stop scaling on one disk. More disks per node, or fewer syncs per PUT, would move it.
 - To find a node's capacity for large objects, the load needs more client CPU and a bigger network than one 8-vCPU
   VM has. That needs more quota, or a smaller server with more client VMs.
