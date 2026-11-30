@@ -33,7 +33,7 @@ use std::collections::HashMap;
 use std::io;
 use std::sync::Arc;
 
-use super::blob_io::{read_blob, write_blob, BlobPlacement};
+use super::blob_io::{read_blob, write_blob, write_blob_owned, BlobPlacement};
 use super::bridge;
 use warp_meta_store::{BitcaskEngine, Engine};
 use crate::storage::Storage;
