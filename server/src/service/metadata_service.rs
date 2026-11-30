@@ -557,7 +557,7 @@ mod tests {
         let two = |s: &MetadataService| s.check_key("default", key).unwrap().then(|| s.get_object_full("default", key).unwrap());
         assert_eq!(service.get_object_if_exists("default", key).unwrap(), None);
         assert_eq!(two(&service), None);
-        service.write_metadata("default", key, &serialize_offset_size(&[(1u64, 2u64)]).unwrap()).unwrap();
+        service.write_metadata("default", key, &serialize_offset_size(&vec![(1u64, 2u64)]).unwrap()).unwrap();
         let one = service.get_object_if_exists("default", key).unwrap();
         assert!(one.is_some());
         assert_eq!(one, two(&service));
