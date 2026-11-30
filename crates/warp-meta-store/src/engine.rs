@@ -590,6 +590,13 @@ mod tests {
     }
 
     #[test]
+    fn ops_follow_the_contract() {
+        let dir = tempfile::tempdir().unwrap();
+        crate::assert_ops_follow_the_contract(&open(&dir));
+        crate::assert_ops_follow_the_contract(&HashEngine::open(dir.path().join("h.log"), "test").unwrap());
+    }
+
+    #[test]
     fn compaction_keeps_writes_made_while_it_runs() {
         let dir = tempfile::tempdir().unwrap();
         crate::assert_compaction_keeps_concurrent_writes(|| open(&dir));

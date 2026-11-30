@@ -14,6 +14,7 @@
 //! - [`durable_log`] and [`group_commit`]: the durable append log the Bitcask
 //!   engine writes to, with fsyncs batched across concurrent writers.
 
+pub mod contract;
 pub mod durable_log;
 pub mod engine;
 pub mod group_commit;
@@ -22,5 +23,6 @@ pub mod kv;
 pub mod store;
 
 pub use engine::{BitcaskEngine, Engine};
-pub use kv::{assert_behaves_like_bitcask, assert_compaction_keeps_concurrent_writes, KvEngine, MemKv, OrderedKv};
+pub use contract::{assert_compaction_keeps_concurrent_writes, assert_ops_follow_the_contract};
+pub use kv::{KvEngine, MemKv, OrderedKv};
 pub use store::{Applied, Entry, Record, WarpMetaStore};
