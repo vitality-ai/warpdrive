@@ -1453,6 +1453,24 @@ macro_rules! metadata_store_tests {
         m
     }
 
+    /// The PUT metadata write completes when awaited on a single-threaded
+    /// runtime, as an HTTP worker awaits it, with no other runtime involved.
+    #[test]
+    fn the_async_put_completes_on_a_current_thread_runtime() {
+        let (_d, s) = store();
+        s.create_bucket("u", "b").unwrap();
+        let s = Arc::new(s);
+        let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
+        let fut = Arc::clone(&s).put_object_v2_async("u".into(), "b".into(), "k".into(), meta(5, "a")).ok().expect("an async path");
+        let (_vid, old) = rt.block_on(fut).unwrap();
+        assert!(old.is_empty());
+        assert_eq!(s.get_metadata("u", "b", "k").unwrap().etag.as_deref(), Some("a"));
+        let fut = Arc::clone(&s).put_object_v2_async("u".into(), "b".into(), "k".into(), meta(6, "b")).ok().expect("an async path");
+        let (_vid, old) = rt.block_on(fut).unwrap();
+        assert_eq!(old.len(), 1, "the overwrite returns the old extents");
+        assert_eq!(s.get_metadata("u", "b", "k").unwrap().etag.as_deref(), Some("b"));
+    }
+
     #[test]
     fn an_unversioned_overwrite_replaces_and_returns_the_old_extents() {
         let (_d, s) = store();

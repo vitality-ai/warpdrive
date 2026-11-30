@@ -72,16 +72,15 @@ impl MetadataService {
     }
 
     /// `put_object_full` without blocking the caller's thread when the store
-    /// has an async path (the replicated cluster store). The write runs on
-    /// the bridge runtime and the caller awaits it.
+    /// has an async path (the replicated cluster store). The caller awaits
+    /// the write in place: its row writes and syncs already run on the
+    /// blocking pool, so moving the future to another runtime first would
+    /// only add a thread hand-off per PUT.
     pub async fn put_object_full_async(
         &self, bucket: &str, key: &str, metadata: Metadata,
     ) -> Result<(Option<String>, Vec<(u64, u64)>), Error> {
         match Arc::clone(&self.store).put_object_v2_async(self.user.clone(), bucket.to_string(), key.to_string(), metadata) {
-            Ok(fut) => crate::cluster::bridge::spawn(fut)
-                .await
-                .map_err(|e| actix_web::error::ErrorInternalServerError(format!("metadata write task failed: {e}")))?
-                .map_err(actix_web::error::ErrorInternalServerError),
+            Ok(fut) => fut.await.map_err(actix_web::error::ErrorInternalServerError),
             Err(metadata) => self.store.put_object_v2(&self.user, bucket, key, &metadata),
         }
     }
