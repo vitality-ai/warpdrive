@@ -5,20 +5,24 @@
 # Each run: DUR s PUT then DUR s GET. In each phase, perf stat (task-clock, switches, faults) over a 20 s window
 # starting 15 s in, and the ops in that window from both clients' per-request traces: CPU per op = task-clock / ops.
 #   ABGROUPS="name:size:clients:binA:binB ..."
+#   BENCH=<client binary in ~/bins> (default s3b-z3), BENV="VAR=value ..." extra client environment,
+#   e.g. BENCH=s3b-hb BENV=S3B_GET_METHOD=HEAD sends HEAD in the read phase.
 R=${R:-~/abfix}; rm -rf $R; mkdir -p $R/raw; exec > $R/driver.log 2>&1
 log() { echo "$(date -u +%T) $*" | tee -a $R/progress.log; }
-DUR=${DUR:-60}; REPS=${REPS:-3}; WIN=20; IP=10.128.0.50; C2=10.128.0.48; CPUS=${CPUS:-0,4}
+BENCH=${BENCH:-s3b-z3}; BENV=${BENV:-}; DUR=${DUR:-60}; REPS=${REPS:-3}; WIN=20; IP=10.128.0.50; C2=10.128.0.48; CPUS=${CPUS:-0,4}
 ABGROUPS=${ABGROUPS:-"crc1m:1048576:64:wd-m256:wd-crc crc4k:4096:256:wd-m256:wd-crc lat4k:4096:256:wd-m256:wd-lat"}
 NSSH="ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -n"
 SCP="scp -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR"
 AK=AKIAIOSFODNN7EXAMPLE; SK=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
 BINS=$(for g in $ABGROUPS; do IFS=: read _ _ _ a b <<< "$g"; echo $a $b; done | tr ' ' '\n' | sort -u)
 for b in $BINS; do $SCP ~/bins/$b $IP:bins/ || { log "ABORT scp $b"; exit 1; }; done
-log "start: $(for b in $BINS; do echo -n "$b $(sha256sum ~/bins/$b | cut -c1-12) "; done) s3b-z3 $(sha256sum ~/bins/s3b-z3 | cut -c1-12), cpus $CPUS, groups $ABGROUPS"
+$SCP ~/bins/$BENCH $C2:bins/ || { log "ABORT scp $BENCH"; exit 1; }
+KILL=$(for b in $BINS; do echo -n "pkill -x $b; "; done); PGREP=$(echo $BINS | tr ' ' '|')
+log "start: $(for b in $BINS; do echo -n "$b $(sha256sum ~/bins/$b | cut -c1-12) "; done) $BENCH $(sha256sum ~/bins/$BENCH | cut -c1-12) $BENV, cpus $CPUS, groups $ABGROUPS"
 $NSSH $IP "lscpu; free -g; uname -a; lsblk -o NAME,SIZE,MODEL; mount | grep nvme; sha256sum ~/bins/wd-*; perf --version" > $R/environment.txt
 at() { local w=$(( $1 - $(date +%s) )); [ $w -gt 0 ] && sleep $w; }
 fresh() {  # fresh <bin>
-  $NSSH $IP "pkill -x wd-m256; pkill -x wd-crc; pkill -x wd-lat; for k in \$(seq 1 60); do pgrep -x 'wd-m256|wd-crc|wd-lat' >/dev/null || break; sleep 1; done; for p in 9710 10710 11710; do for k in \$(seq 1 30); do ss -ltn | grep -q \":\$p \" || break; sleep 1; done; done; rm -rf /mnt/nvme/wd; mkdir -p /mnt/nvme/wd; cp ~/bins/comp_log.yaml /mnt/nvme/wd/server_log.yaml"
+  $NSSH $IP "$KILL for k in \$(seq 1 60); do pgrep -x '$PGREP' >/dev/null || break; sleep 1; done; for p in 9710 10710 11710; do for k in \$(seq 1 30); do ss -ltn | grep -q \":\$p \" || break; sleep 1; done; done; rm -rf /mnt/nvme/wd; mkdir -p /mnt/nvme/wd; cp ~/bins/comp_log.yaml /mnt/nvme/wd/server_log.yaml"
   $NSSH $IP "cd /mnt/nvme/wd; ulimit -n 1048576; env WARPDRIVE_PORT=9710 WARPDRIVE_ADMIN_ACCESS_KEY=$AK WARPDRIVE_ADMIN_SECRET_KEY=$SK setsid nohup taskset -c $CPUS ~/bins/$1 > node.out 2>&1 < /dev/null &"
   for k in $(seq 1 120); do curl -s -m 2 -o /dev/null -w '%{http_code}' http://$IP:9710/ | grep -q '^[234]' && { sleep 3; return 0; }; sleep 1; done; return 1; }
 pstat() {  # pstat <tag> <phase> <phase start> <bin>
@@ -30,8 +34,8 @@ run() {  # run <group> <size> <clients> <rep> <arm> <bin>
   local g=$1 size=$2 n=$3 rep=$4 arm=$5 bin=$6; local half=$(( (n + 1) / 2 )); local tag=$g-r$rep-$arm
   fresh $bin || { log "ABORT $tag: node not ready"; exit 1; }
   local T0=$(date +%s)
-  $NSSH $C2 "rm -f ~/trace.csv; S3_BENCH_TRACE=~/trace.csv S3B_DATA=text ~/bins/s3b-z3 http://$IP:9710 '' bench $half $DUR $size" > $R/raw/$tag-b.csv 2> $R/raw/$tag-b.err & local cpid=$!
-  rm -f ~/trace.csv; S3_BENCH_TRACE=~/trace.csv S3B_DATA=text ~/bins/s3b-z3 http://$IP:9710 "" bench $half $DUR $size > $R/raw/$tag-a.csv 2> $R/raw/$tag-a.err & local apid=$!
+  $NSSH $C2 "rm -f ~/trace.csv; S3_BENCH_TRACE=~/trace.csv S3B_DATA=text env $BENV ~/bins/$BENCH http://$IP:9710 '' bench $half $DUR $size" > $R/raw/$tag-b.csv 2> $R/raw/$tag-b.err & local cpid=$!
+  rm -f ~/trace.csv; S3_BENCH_TRACE=~/trace.csv S3B_DATA=text env $BENV ~/bins/$BENCH http://$IP:9710 "" bench $half $DUR $size > $R/raw/$tag-a.csv 2> $R/raw/$tag-a.err & local apid=$!
   pstat $tag put $T0 $bin
   # GET starts once both clients have printed their PUT summary and written their PUT trace.
   at $(( T0 + DUR )); for k in $(seq 1 120); do grep -q '^put,' $R/raw/$tag-a.csv && grep -q '^put,' $R/raw/$tag-b.csv && break; sleep 0.5; done
@@ -70,5 +74,5 @@ for gs in $ABGROUPS; do
   IFS=: read g size n binA binB <<< "$gs"
   for rep in $(seq 1 $REPS); do run $g $size $n $rep A $binA; run $g $size $n $rep B $binB; done
 done
-$NSSH $IP "pkill -x wd-m256; pkill -x wd-crc; pkill -x wd-lat"
+$NSSH $IP "$KILL true"
 log "AB DONE"
