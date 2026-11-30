@@ -7,7 +7,7 @@
 //!
 //! - Keys are stored as BLOBs. SQLite compares BLOBs byte by byte, which is
 //!   the order a `BTreeMap<String, _>` keeps, so prefix scans and floor
-//!   lookups return what the Bitcask engine returns.
+//!   lookups follow the `Engine` contract.
 //! - Values are JSON, the encoding the Bitcask log uses.
 //! - Durability: WAL journal with `synchronous=FULL`. A write returns once
 //!   its transaction is synced, as `Engine` requires.
@@ -247,7 +247,7 @@ where
 mod tests {
     use super::*;
     use serde::Deserialize;
-    use warp_meta_store::{Applied, BitcaskEngine, Record};
+    use warp_meta_store::{Applied, Record};
 
     #[test]
     fn prefix_end_is_the_next_byte_string() {
@@ -255,6 +255,12 @@ mod tests {
         assert_eq!(prefix_end(b"a\xff"), Some(b"b".to_vec()));
         assert_eq!(prefix_end(b"\xff\xff"), None);
         assert_eq!(prefix_end(b""), None);
+    }
+
+    #[test]
+    fn compaction_keeps_writes_made_while_it_runs() {
+        let dir = tempfile::tempdir().unwrap();
+        warp_meta_store::assert_compaction_keeps_concurrent_writes(|| SqliteEngine::<u64>::open(dir.path().join("kv.db")).unwrap());
     }
 
     #[test]
@@ -323,59 +329,10 @@ mod tests {
         assert_eq!(e.get("n"), Some(400), "every increment applied exactly once");
     }
 
-    /// Runs the same random operations on SQLite and Bitcask and requires
-    /// the same answer from both after every step.
     #[test]
-    fn behaves_like_the_bitcask_engine() {
+    fn ops_follow_the_contract() {
         let dir = tempfile::tempdir().unwrap();
-        let sq = SqliteEngine::<u64>::open(dir.path().join("kv.db")).unwrap();
-        let bc = BitcaskEngine::<u64>::open(dir.path().join("kv.log"), "diff").unwrap();
-        // Keys share prefixes and include a multi-byte character and 0x7f,
-        // so ordering and prefix bounds are exercised.
-        let keys = ["a", "a/1", "a/2", "a/10", "ab", "b", "b/é", "b/\u{7f}", "c/x/y", "c/x", "c"];
-        let prefixes = ["", "a", "a/", "b/", "c/x", "z"];
-        let mut seed: u64 = 0x9e3779b97f4a7c15;
-        let mut next = || {
-            seed ^= seed << 13;
-            seed ^= seed >> 7;
-            seed ^= seed << 17;
-            seed
-        };
-        for step in 0..4000 {
-            let k = keys[(next() % keys.len() as u64) as usize];
-            let v = next() % 100;
-            match next() % 6 {
-                0 | 1 => {
-                    sq.put(k.into(), v).unwrap();
-                    bc.put(k.into(), v).unwrap();
-                }
-                2 => {
-                    sq.delete(k).unwrap();
-                    bc.delete(k).unwrap();
-                }
-                3 => {
-                    let limit = next() % 100;
-                    let a = sq.put_if(k.into(), v, |c| if c.map_or(true, |c| *c < limit) { Ok(()) } else { Err(()) }).unwrap();
-                    let b = bc.put_if(k.into(), v, |c| if c.map_or(true, |c| *c < limit) { Ok(()) } else { Err(()) }).unwrap();
-                    assert_eq!(a, b, "put_if differs at step {step}");
-                }
-                4 => {
-                    let p = prefixes[(next() % prefixes.len() as u64) as usize];
-                    let a = sq.scan_prefix(p, |k, v| Some((k.to_string(), *v)));
-                    let b = bc.scan_prefix(p, |k, v| Some((k.to_string(), *v)));
-                    assert_eq!(a, b, "scan_prefix({p:?}) differs at step {step}");
-                }
-                _ => {
-                    let p = prefixes[(next() % prefixes.len() as u64) as usize];
-                    let even = next() % 2 == 0;
-                    let a = sq.floor(p, k, |v| (*v % 2 == 0) == even);
-                    let b = bc.floor(p, k, |v| (*v % 2 == 0) == even);
-                    assert_eq!(a, b, "floor({p:?}, {k:?}) differs at step {step}");
-                }
-            }
-            assert_eq!(sq.get(k), bc.get(k), "get({k:?}) differs at step {step}");
-        }
-        assert_eq!(sq.snapshot(), bc.snapshot());
+        warp_meta_store::assert_ops_follow_the_contract(&SqliteEngine::<u64>::open(dir.path().join("kv.db")).unwrap());
     }
 
     #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
