@@ -22,5 +22,5 @@ pub mod kv;
 pub mod store;
 
 pub use engine::{BitcaskEngine, Engine};
-pub use kv::{assert_behaves_like_bitcask, KvEngine, MemKv, OrderedKv};
+pub use kv::{assert_behaves_like_bitcask, assert_compaction_keeps_concurrent_writes, KvEngine, MemKv, OrderedKv};
 pub use store::{Applied, Entry, Record, WarpMetaStore};

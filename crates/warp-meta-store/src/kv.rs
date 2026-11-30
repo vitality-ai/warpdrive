@@ -268,6 +268,39 @@ impl OrderedKv for MemKv {
     }
 }
 
+/// Checks that `compact` loses no write made while it runs. Writers run
+/// during a compaction, then the engine is reopened with `open` and must
+/// hold exactly the final state. That holds however the writes and the
+/// compaction interleave. Every persistent engine runs it in its own tests.
+pub fn assert_compaction_keeps_concurrent_writes<E: Engine<u64>>(open: impl Fn() -> E) {
+    let e = open();
+    std::thread::scope(|sc| {
+        for t in 0..8u64 {
+            let e = &e;
+            sc.spawn(move || {
+                for i in (t..10_000u64).step_by(8) {
+                    e.put(format!("k{}", i % 8_000), i).unwrap();
+                }
+            });
+        }
+    });
+    std::thread::scope(|sc| {
+        for t in 0..4u64 {
+            let e = &e;
+            sc.spawn(move || {
+                for n in 0..500u64 {
+                    let key = format!("k{}", (t * 7919 + n) % 10_000);
+                    if n % 5 == 0 { e.delete(&key).unwrap() } else { e.put(key, 1_000_000 + n).unwrap() }
+                }
+            });
+        }
+        e.compact().unwrap();
+    });
+    let expected = e.snapshot();
+    drop(e);
+    assert_eq!(open().snapshot(), expected, "the reopened engine holds every write");
+}
+
 /// Checks an engine against the Bitcask engine: the same random operations
 /// on both must give the same answers after every step. Every `OrderedKv`
 /// adapter runs it in its own tests.

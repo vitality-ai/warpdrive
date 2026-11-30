@@ -228,6 +228,16 @@ jobs:
     - name: Run server tests
       working-directory: server
       run: cargo test
+    # The metadata engine crates have their own tests, which `cargo test` in
+    # server/ doesn't run. They share server/target, so RocksDB and SQLite
+    # aren't compiled again.
+    - name: Run metadata engine tests
+      env:
+        CARGO_TARGET_DIR: ${{ github.workspace }}/server/target
+      run: |
+        for c in warp-meta-store warp-meta-store-sqlite warp-meta-store-rocksdb; do
+          (cd crates/$c && cargo test)
+        done
 
   # External-IAM federation: AssumeRoleWithWebIdentity against a real
   # Keycloak container, with an unmodified boto3 STS client -- not a

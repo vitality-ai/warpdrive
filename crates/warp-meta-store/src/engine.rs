@@ -210,6 +210,10 @@ pub struct BitcaskEngine<V, I = BTreeMap<String, V>> {
     lines: AtomicU64,
     /// One compaction at a time.
     compacting: Mutex<()>,
+    /// Test only: run once by `compact` between the first and second
+    /// snapshot chunks, so a test can act while a compaction is mid-way.
+    #[cfg(test)]
+    between_chunks: Mutex<Option<Box<dyn FnOnce() + Send>>>,
     label: &'static str,
     _value: std::marker::PhantomData<fn() -> V>,
 }
@@ -275,6 +279,8 @@ where
             write_lock: Mutex::new(()),
             lines: AtomicU64::new(lines_read),
             compacting: Mutex::new(()),
+            #[cfg(test)]
+            between_chunks: Mutex::new(None),
             label,
             _value: std::marker::PhantomData,
         })
@@ -474,6 +480,10 @@ where
                 writeln!(tmp, "{l}")?;
             }
             written += lines.len() as u64;
+            #[cfg(test)]
+            if let Some(f) = self.between_chunks.lock().take() {
+                f();
+            }
         }
         tmp.flush()?;
         tmp.get_ref().sync_data()?;
@@ -529,51 +539,60 @@ mod tests {
         assert!(!fresh.compaction_due(), "the line count is rebuilt on open");
     }
 
-    /// Writers run during a compaction: none waits for the snapshot, and
-    /// the compacted log replays to exactly the index's final state.
+    /// The snapshot holds neither lock a writer takes, and every write made
+    /// during it survives the swap. The compaction is parked between two
+    /// snapshot chunks while the test checks the locks and writes, so the
+    /// result doesn't depend on timing.
     #[test]
-    fn compaction_does_not_stall_writers_and_keeps_every_write() {
+    fn compaction_mid_snapshot_holds_no_writer_lock_and_keeps_every_write() {
         let dir = tempfile::tempdir().unwrap();
-        let e = std::sync::Arc::new(open(&dir));
-        // Prefilled from 8 threads so group commit batches the syncs.
+        let e = open(&dir);
+        // Three chunks' worth of keys, from 8 threads so group commit
+        // batches the syncs.
+        let keys = 3 * COMPACT_CHUNK as u64;
         std::thread::scope(|sc| {
             for t in 0..8u64 {
                 let e = &e;
                 sc.spawn(move || {
-                    for i in (t..40_000u64).step_by(8) {
-                        e.put(format!("k{}", i % 20_000), i).unwrap();
+                    for i in (t..keys).step_by(8) {
+                        e.put(format!("k{i:05}"), i).unwrap();
                     }
                 });
             }
         });
-        let done = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
-        let writers: Vec<_> = (0..4)
-            .map(|t| {
-                let (e, done) = (e.clone(), done.clone());
-                std::thread::spawn(move || {
-                    let mut worst = std::time::Duration::ZERO;
-                    let mut n = 0u64;
-                    while !done.load(std::sync::atomic::Ordering::Relaxed) || n < 200 {
-                        let t0 = std::time::Instant::now();
-                        let key = format!("k{}", (t * 7919 + n) % 25_000);
-                        if n % 5 == 0 { e.delete(&key).unwrap() } else { e.put(key, 1_000_000 + n).unwrap() }
-                        worst = worst.max(t0.elapsed());
-                        n += 1;
-                    }
-                    worst
-                })
-            })
-            .collect();
-        let t0 = std::time::Instant::now();
-        e.compact().unwrap();
-        let compact_time = t0.elapsed();
-        done.store(true, std::sync::atomic::Ordering::Relaxed);
-        let worst = writers.into_iter().map(|w| w.join().unwrap()).max().unwrap();
-        assert!(worst < compact_time / 2, "a writer waited {worst:?}, the compaction took {compact_time:?}");
+        std::thread::scope(|sc| {
+            // Made inside the scope, so a failed assert below drops `go_tx`
+            // and the parked compaction wakes instead of hanging the join.
+            let (parked_tx, parked_rx) = std::sync::mpsc::channel();
+            let (go_tx, go_rx) = std::sync::mpsc::channel::<()>();
+            *e.between_chunks.lock() = Some(Box::new(move || {
+                parked_tx.send(()).unwrap();
+                let _ = go_rx.recv();
+            }));
+            let compaction = sc.spawn(|| e.compact().unwrap());
+            // Only guards against a hang if compact fails before the hook.
+            parked_rx.recv_timeout(std::time::Duration::from_secs(60)).expect("the compaction never reached its second chunk");
+            assert!(e.write_lock.try_lock().is_some(), "the snapshot holds the write lock");
+            assert!(e.index.try_write().is_some(), "the snapshot holds the index lock");
+            // Overwrites and deletes in the chunk already copied, in the
+            // chunks not yet copied, and new keys. All land after the cut,
+            // so the compacted log must replay them from its tail.
+            for i in (0..keys + 1000).step_by(16) {
+                let key = format!("k{i:05}");
+                if i % 2 == 0 { e.delete(&key).unwrap() } else { e.put(key, 1_000_000 + i).unwrap() }
+            }
+            go_tx.send(()).unwrap();
+            compaction.join().unwrap();
+        });
         let expected = e.snapshot();
         drop(e);
-        let reopened = TestEngine::open(dir.path().join("e.log"), "test").unwrap();
-        assert_eq!(reopened.snapshot(), expected, "the compacted log replays to the final index");
+        assert_eq!(open(&dir).snapshot(), expected, "the compacted log replays to the final index");
+    }
+
+    #[test]
+    fn compaction_keeps_writes_made_while_it_runs() {
+        let dir = tempfile::tempdir().unwrap();
+        crate::assert_compaction_keeps_concurrent_writes(|| open(&dir));
     }
 
     #[test]

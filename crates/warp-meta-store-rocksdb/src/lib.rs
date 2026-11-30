@@ -118,7 +118,7 @@ impl OrderedKv for RocksKv {
 mod tests {
     use super::*;
     use serde::{Deserialize, Serialize};
-    use warp_meta_store::{assert_behaves_like_bitcask, Applied, Engine, KvEngine, Record, WarpMetaStore};
+    use warp_meta_store::{assert_behaves_like_bitcask, assert_compaction_keeps_concurrent_writes, Applied, Engine, KvEngine, Record, WarpMetaStore};
 
     fn engine<V>(path: &Path) -> KvEngine<V> {
         KvEngine::new(Box::new(RocksKv::open(path).unwrap()))
@@ -137,6 +137,12 @@ mod tests {
     fn behaves_like_the_bitcask_engine() {
         let dir = tempfile::tempdir().unwrap();
         assert_behaves_like_bitcask(&engine::<u64>(&dir.path().join("kv")), dir.path());
+    }
+
+    #[test]
+    fn compaction_keeps_writes_made_while_it_runs() {
+        let dir = tempfile::tempdir().unwrap();
+        assert_compaction_keeps_concurrent_writes(|| engine::<u64>(&dir.path().join("kv")));
     }
 
     #[test]

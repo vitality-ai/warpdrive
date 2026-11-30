@@ -258,6 +258,12 @@ mod tests {
     }
 
     #[test]
+    fn compaction_keeps_writes_made_while_it_runs() {
+        let dir = tempfile::tempdir().unwrap();
+        warp_meta_store::assert_compaction_keeps_concurrent_writes(|| SqliteEngine::<u64>::open(dir.path().join("kv.db")).unwrap());
+    }
+
+    #[test]
     fn put_get_delete_survive_a_restart() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("kv.db");
