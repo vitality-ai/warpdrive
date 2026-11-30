@@ -1,0 +1,82 @@
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           46 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  8
+On-line CPU(s) list:                     0-7
+Vendor ID:                               GenuineIntel
+Model name:                              Intel(R) Xeon(R) CPU @ 2.80GHz
+CPU family:                              6
+Model:                                   85
+Thread(s) per core:                      2
+Core(s) per socket:                      4
+Socket(s):                               1
+Stepping:                                7
+BogoMIPS:                                5600.54
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch ssbd ibrs ibpb stibp ibrs_enhanced fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm avx512f avx512dq rdseed adx smap clflushopt clwb avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves arat avx512_vnni md_clear arch_capabilities
+Hypervisor vendor:                       KVM
+Virtualization type:                     full
+L1d cache:                               128 KiB (4 instances)
+L1i cache:                               128 KiB (4 instances)
+L2 cache:                                4 MiB (4 instances)
+L3 cache:                                33 MiB (1 instance)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-7
+Vulnerability Gather data sampling:      Not affected
+Vulnerability Indirect target selection: Mitigation; Aligned branch/return thunks
+Vulnerability Itlb multihit:             Not affected
+Vulnerability L1tf:                      Not affected
+Vulnerability Mds:                       Not affected
+Vulnerability Meltdown:                  Not affected
+Vulnerability Mmio stale data:           Vulnerable: Clear CPU buffers attempted, no microcode; SMT Host state unknown
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Mitigation; Enhanced IBRS
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS SW sequence; BHI SW loop, KVM SW loop
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Vulnerable: Clear CPU buffers attempted, no microcode; SMT Host state unknown
+Vulnerability Vmscape:                   Not affected
+               total        used        free      shared  buff/cache   available
+Mem:              31           0          22           3           8          27
+Swap:              0           0           0
+Linux wln-0 6.8.0-1074-gcp #82~22.04.1-Ubuntu SMP Fri Nov 13 17:59:02 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+NAME      SIZE MODEL
+loop0      74M 
+loop1    66.8M 
+loop2   343.8M 
+loop3   274.7M 
+loop4   116.6M 
+loop5    32.5M 
+sda        30G PersistentDisk
+├─sda1   29.9G 
+├─sda14     4M 
+└─sda15   106M 
+nvme0n1   375G nvme_card
+/dev/nvme0n1 on /mnt/nvme type ext4 (rw,noatime)
+cffba2a554d74611375642dac64283954234e18d065778c2d586016697aabb7c  /home/cj/bins/wd-1r
+40c184221d1d782b5eb6229631fe97baeaf522db17a35c05c5d9c848e772598d  /home/cj/bins/wd-244
+21670dc3961ca1b668f7a2d1b314ba450280b80d5bd5ee4ba2c04b8d2e70bb92  /home/cj/bins/wd-base
+a0a664c90663c967487bba1a83b9ac66d7093b2964cd83537c9cc45c6f3d0297  /home/cj/bins/wd-combo
+4d9b117728706f610cf581f7c9f848ea2d88921c28f09ad348fba88569a475bc  /home/cj/bins/wd-crc
+d6fe11788c4cf843e253fca7f91af8141b45bd2c5c1ff0019dcc329ad4d4ae96  /home/cj/bins/wd-fe
+557fb681c1e53fae955d00ab5fa6e4e3d9b4e9c03b6ec89d87b6439b21735918  /home/cj/bins/wd-final3
+c0f8b5e450f2187e2c6972092ebdbe31e95e27e3abb9ae0b0468ebfd650ea83e  /home/cj/bins/wd-lat
+b9906185a919c235c473a3755cd769d204356b4a622cac09eab6c060e71ef8fb  /home/cj/bins/wd-m256
+82e787f6e0b26ab404c2eb33dbd4aa462b3c92af7cc6306d81004e78af93f741  /home/cj/bins/wd-nat
+17e58ba2667ac929b09e61f0d4346a34a442f7dff9dd03fa8130dda85752464a  /home/cj/bins/wd-pr
+8aefb3cb19f22598dd0fbc69de6cd124af7e391550e58dacbeb879913090336a  /home/cj/bins/wd-prb
+6528948c0b123570aa9477b8a3da63e42f36e64fe358bb4efb0088296707447a  /home/cj/bins/wd-q
+d45cde00f28da6c493f41b3464fd0276fddd07a9dfa8e8203003753eacb609b8  /home/cj/bins/wd-redis
+4a36d380a567640f2404ddf461ebaa8fc71a6fa6759953ec25d061e26b512a89  /home/cj/bins/wd-rocks
+96e49e8d6cb6f2057840c2abf4e3a6f5a74b5eb096edb49236d3458a555867cd  /home/cj/bins/wd-s123
+9c53fa6dd5841aef47189b0b841e2fd0c954ee235db54e2e729f4b436c6b7be0  /home/cj/bins/wd-s4
+6528948c0b123570aa9477b8a3da63e42f36e64fe358bb4efb0088296707447a  /home/cj/bins/wd-s5
+2a09ece82729416a3768448c6505558ae89e0e6b2bf23a50a0c9a5cf6d1bbf11  /home/cj/bins/wd-sn244
+0f9648a78b53442b9bdb4af7660c90f35eca8c46f9922f090210d8bd5b9ffb1f  /home/cj/bins/wd-snfix
+39e48e11a9ce7d5c28cbefbdc0f79f828c460b1e24c9cdc1eb4af22c89bc1ae1  /home/cj/bins/wd-snmain
+6e83f73097f896fbb6fdd7bc73ce55f927b6b7b9272d08993c6f304a30391369  /home/cj/bins/wd-v3
+8854f10f57a311892d912e5035921d17f2dc91a420eed2b8e36680d1f0f49519  /home/cj/bins/wd-z
+perf version 6.8.12
