@@ -191,6 +191,16 @@ pub trait MetadataStorage: Send + Sync {
         Ok(self.list_objects(user_id, bucket)?.into_iter().filter(|k| k.starts_with(prefix)).collect())
     }
     fn object_exists(&self, user_id: &str, bucket: &str, object_id: &str) -> Result<bool, Error>;
+    /// The latest version's metadata, or `None` when the key has no live
+    /// version (missing, or its latest version is a delete marker). The
+    /// default asks `object_exists`, then `get_metadata`. A store that finds
+    /// the latest version once should override it.
+    fn get_metadata_if_exists(&self, user_id: &str, bucket: &str, object_id: &str) -> Result<Option<Metadata>, Error> {
+        if !self.object_exists(user_id, bucket, object_id)? {
+            return Ok(None);
+        }
+        self.get_metadata(user_id, bucket, object_id).map(Some)
+    }
     fn update_metadata(&self, user_id: &str, bucket: &str, object_id: &str, metadata: &Metadata) -> Result<(), Error>;
     fn update_object_id(&self, user_id: &str, bucket: &str, old_object_id: &str, new_object_id: &str) -> Result<(), Error>;
     fn queue_deletion(&self, user_id: &str, bucket: &str, key: &str, offset_size_list: &[(u64, u64)]) -> Result<(), Error>;

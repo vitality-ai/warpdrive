@@ -830,6 +830,12 @@ impl MetadataStorage for ReplicatedMetadataStore {
         Ok(self.latest(user_id, bucket, object_id).is_some_and(|v| !v.is_delete_marker))
     }
 
+    /// One lookup of the latest version, where `object_exists` then
+    /// `get_metadata` would do two.
+    fn get_metadata_if_exists(&self, user_id: &str, bucket: &str, object_id: &str) -> Result<Option<Metadata>, Error> {
+        Ok(self.latest(user_id, bucket, object_id).filter(|v| !v.is_delete_marker).map(|v| v.located_meta()))
+    }
+
     fn update_metadata(&self, user_id: &str, bucket: &str, object_id: &str, metadata: &Metadata) -> Result<(), Error> {
         self.update_object(user_id, bucket, object_id, |o| match o.versions.last_mut() {
             Some(v) if !v.is_delete_marker => {
@@ -1485,6 +1491,39 @@ macro_rules! metadata_store_tests {
         // Removing the marker brings v2 back.
         assert!(s.delete_specific_version("u", "b", "k", &marker).unwrap().was_delete_marker);
         assert_eq!(s.get_metadata("u", "b", "k").unwrap().etag.as_deref(), Some("v2"));
+    }
+
+    /// `get_metadata_if_exists` answers what `object_exists` then
+    /// `get_metadata` answered, in every state a GET can find a key in.
+    #[test]
+    fn one_lookup_answers_as_the_two_did() {
+        let (_d, s) = store();
+        s.create_bucket("u", "b").unwrap();
+        let two = |s: &ReplicatedMetadataStore| -> Option<Metadata> {
+            s.object_exists("u", "b", "k").unwrap().then(|| s.get_metadata("u", "b", "k").unwrap())
+        };
+        let check = |s: &ReplicatedMetadataStore, state: &str| {
+            assert_eq!(s.get_metadata_if_exists("u", "b", "k").unwrap(), two(s), "{state}");
+        };
+        check(&s, "missing");
+        assert_eq!(s.get_metadata_if_exists("u", "b", "k").unwrap(), None);
+        s.put_object_v2("u", "b", "k", &meta(1, "a")).unwrap();
+        check(&s, "written");
+        s.put_object_v2("u", "b", "k", &meta(2, "b")).unwrap();
+        check(&s, "overwritten");
+        assert_eq!(s.get_metadata_if_exists("u", "b", "k").unwrap().unwrap().etag.as_deref(), Some("b"));
+        s.set_versioning_state("u", "b", "enabled").unwrap();
+        s.put_object_v2("u", "b", "k", &meta(3, "v1")).unwrap();
+        check(&s, "versioned");
+        let VersioningDeleteResult::Marker { version_id: marker } = s.delete_object_v2("u", "b", "k").unwrap() else { panic!() };
+        check(&s, "delete marker on top");
+        assert_eq!(s.get_metadata_if_exists("u", "b", "k").unwrap(), None);
+        s.delete_specific_version("u", "b", "k", &marker).unwrap();
+        check(&s, "marker removed");
+        assert_eq!(s.get_metadata_if_exists("u", "b", "k").unwrap().unwrap().etag.as_deref(), Some("v1"));
+        s.set_versioning_state("u", "b", "suspended").unwrap();
+        s.delete_object_v2("u", "b", "k").unwrap();
+        check(&s, "suspended delete");
     }
 
     #[test]

@@ -163,6 +163,12 @@ impl MetadataService {
         web_block_keep_status(move || store.delete_bucket_lifecycle(&b)).await
     }
 
+    /// The latest version's metadata, or `None` when the key has no live
+    /// version. One lookup, where `check_key` then `get_object_full` is two.
+    pub fn get_object_if_exists(&self, bucket: &str, key: &str) -> Result<Option<Metadata>, Error> {
+        self.store.get_metadata_if_exists(&self.user, bucket, key)
+    }
+
     /// Read a fully-populated Metadata object (S3 GET / HEAD path).
     pub fn get_object_full(&self, bucket: &str, key: &str) -> Result<Metadata, Error> {
         self.store.get_metadata(&self.user, bucket, key)

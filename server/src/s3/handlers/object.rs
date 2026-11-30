@@ -432,12 +432,10 @@ pub async fn s3_get_object_handler(
 
     if let Err(resp) = require_bucket(&db, &bucket) { return Ok(resp); }
 
-    if !db.check_key(&bucket, &key)? {
+    let Some(meta) = db.get_object_if_exists(&bucket, &key)? else {
         return Ok(s3_error(StatusCode::NOT_FOUND, "NoSuchKey",
                            "The specified key does not exist", &format!("/{}/{}", bucket, key)));
-    }
-
-    let meta = db.get_object_full(&bucket, &key)?;
+    };
     let total_size = meta.size;
     let etag = meta.etag.clone().unwrap_or_default();
     let content_type = meta.content_type.clone().unwrap_or_else(|| "application/octet-stream".into());
