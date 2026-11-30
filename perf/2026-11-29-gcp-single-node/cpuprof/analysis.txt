@@ -1,0 +1,335 @@
+{'config': 'c1-4096-n256', 'phase': 'put', 'ops_per_s': 1902, 'cpu_us_per_op': 497.9, 'cores_used': 0.95, 'user_pct_of_cpu': 60.8, 'ctx_switches_per_op': 12.68, 'migrations_per_op': 0.0, 'page_faults_per_op': 0.258, 'syscalls_per_op': 18.63, 'fdatasync_per_op': 1.304, 'fsync_per_op': 0.0, 'write_per_op': 1.025, 'pwrite64_per_op': 0.983, 'pread64_per_op': 0.02, 'recvfrom_per_op': 1.346, 'sendto_per_op': 0.985, 'epoll_wait_per_op': 0.263, 'futex_per_op': 7.08, 'engine_syncs_per_op': 0.501, 'nvme_w_per_s': '6446.30', 'nvme_f_per_s': '2030.00', 'nvme_w_await_ms': '0.09', 'nvme_f_await_ms': '0.02', 'nvme_aqu': '0.63', 'nvme_util': '50.36', 'nvme_wkB_per_op': 30.41}
+{'config': 'c1-4096-n256', 'phase': 'get', 'ops_per_s': 4629, 'cpu_us_per_op': 211.3, 'cores_used': 0.98, 'user_pct_of_cpu': 79.4, 'ctx_switches_per_op': 1.94, 'migrations_per_op': 0.0, 'page_faults_per_op': 0.009, 'syscalls_per_op': 5.08, 'fdatasync_per_op': 0.0, 'fsync_per_op': 0.0, 'write_per_op': 0.017, 'pwrite64_per_op': 0.0, 'pread64_per_op': 0.987, 'recvfrom_per_op': 0.987, 'sendto_per_op': 1.052, 'epoll_wait_per_op': 0.017, 'futex_per_op': 1.973, 'engine_syncs_per_op': 0.0, 'nvme_w_per_s': '0.00', 'nvme_f_per_s': '0.00', 'nvme_w_await_ms': '0.00', 'nvme_f_await_ms': '0.00', 'nvme_aqu': '0.00', 'nvme_util': '0.00', 'nvme_wkB_per_op': 0.0}
+{'config': 'c2-4096-n256', 'phase': 'put', 'ops_per_s': 3213, 'cpu_us_per_op': 588.0, 'cores_used': 1.89, 'user_pct_of_cpu': 60.9, 'ctx_switches_per_op': 12.66, 'migrations_per_op': 0.987, 'page_faults_per_op': 0.236, 'syscalls_per_op': 22.75, 'fdatasync_per_op': 0.803, 'fsync_per_op': 0.0, 'write_per_op': 0.69, 'pwrite64_per_op': 0.991, 'pread64_per_op': 0.031, 'recvfrom_per_op': 1.359, 'sendto_per_op': 0.992, 'epoll_wait_per_op': 0.203, 'futex_per_op': 12.534, 'engine_syncs_per_op': 0.282, 'nvme_w_per_s': '6701.00', 'nvme_f_per_s': '2172.00', 'nvme_w_await_ms': '0.10', 'nvme_f_await_ms': '0.02', 'nvme_aqu': '0.70', 'nvme_util': '54.14', 'nvme_wkB_per_op': 20.5}
+{'config': 'c2-4096-n256', 'phase': 'get', 'ops_per_s': 5798, 'cpu_us_per_op': 337.5, 'cores_used': 1.96, 'user_pct_of_cpu': 81.1, 'ctx_switches_per_op': 2.11, 'migrations_per_op': 0.011, 'page_faults_per_op': 0.099, 'syscalls_per_op': 8.96, 'fdatasync_per_op': 0.0, 'fsync_per_op': 0.0, 'write_per_op': 0.02, 'pwrite64_per_op': 0.0, 'pread64_per_op': 1.081, 'recvfrom_per_op': 0.993, 'sendto_per_op': 1.18, 'epoll_wait_per_op': 0.019, 'futex_per_op': 4.835, 'engine_syncs_per_op': 0.0, 'nvme_w_per_s': '0.30', 'nvme_f_per_s': '0.00', 'nvme_w_await_ms': '0.00', 'nvme_f_await_ms': '0.00', 'nvme_aqu': '0.00', 'nvme_util': '0.00', 'nvme_wkB_per_op': 0.0}
+{'config': 'c2-1048576-n64', 'phase': 'put', 'ops_per_s': 211, 'cpu_us_per_op': 9287.6, 'cores_used': 1.96, 'user_pct_of_cpu': 79.4, 'ctx_switches_per_op': 24.67, 'migrations_per_op': 1.241, 'page_faults_per_op': 25.28, 'syscalls_per_op': 39.26, 'fdatasync_per_op': 1.649, 'fsync_per_op': 0.015, 'write_per_op': 3.352, 'pwrite64_per_op': 0.998, 'pread64_per_op': 0.0, 'recvfrom_per_op': 12.972, 'sendto_per_op': 1.001, 'epoll_wait_per_op': 2.2, 'futex_per_op': 13.556, 'engine_syncs_per_op': 0.369, 'nvme_w_per_s': '1104.10', 'nvme_f_per_s': '332.60', 'nvme_w_await_ms': '1.27', 'nvme_f_await_ms': '0.41', 'nvme_aqu': '1.54', 'nvme_util': '44.46', 'nvme_wkB_per_op': 1046.93}
+{'config': 'c2-1048576-n64', 'phase': 'get', 'ops_per_s': 1301, 'cpu_us_per_op': 1521.5, 'cores_used': 1.98, 'user_pct_of_cpu': 48.8, 'ctx_switches_per_op': 2.08, 'migrations_per_op': 0.032, 'page_faults_per_op': 13.496, 'syscalls_per_op': 6.31, 'fdatasync_per_op': 0.0, 'fsync_per_op': 0.0, 'write_per_op': 0.036, 'pwrite64_per_op': 0.0, 'pread64_per_op': 1.002, 'recvfrom_per_op': 1.002, 'sendto_per_op': 1.399, 'epoll_wait_per_op': 0.033, 'futex_per_op': 2.27, 'engine_syncs_per_op': 0.0, 'nvme_w_per_s': '0.00', 'nvme_f_per_s': '0.00', 'nvme_w_await_ms': '0.00', 'nvme_f_await_ms': '0.00', 'nvme_aqu': '0.00', 'nvme_util': '0.00', 'nvme_wkB_per_op': 0.0}
+{'config': 'c8-4096-n256', 'phase': 'put', 'ops_per_s': 8472, 'cpu_us_per_op': 676.9, 'cores_used': 5.73, 'user_pct_of_cpu': 61.0, 'ctx_switches_per_op': 11.9, 'migrations_per_op': 4.828, 'page_faults_per_op': 0.151, 'syscalls_per_op': 31.34, 'fdatasync_per_op': 0.334, 'fsync_per_op': 0.0, 'write_per_op': 1.458, 'pwrite64_per_op': 0.974, 'pread64_per_op': 0.69, 'recvfrom_per_op': 1.372, 'sendto_per_op': 0.973, 'epoll_wait_per_op': 1.776, 'futex_per_op': 21.78, 'engine_syncs_per_op': 0.118, 'nvme_w_per_s': '7312.70', 'nvme_f_per_s': '2252.20', 'nvme_w_await_ms': '0.15', 'nvme_f_await_ms': '0.03', 'nvme_aqu': '1.15', 'nvme_util': '71.05', 'nvme_wkB_per_op': 12.72}
+{'config': 'c8-4096-n256', 'phase': 'get', 'ops_per_s': 22949, 'cpu_us_per_op': 335.9, 'cores_used': 7.71, 'user_pct_of_cpu': 77.8, 'ctx_switches_per_op': 2.22, 'migrations_per_op': 0.045, 'page_faults_per_op': 0.001, 'syscalls_per_op': 9.33, 'fdatasync_per_op': 0.0, 'fsync_per_op': 0.0, 'write_per_op': 0.036, 'pwrite64_per_op': 0.0, 'pread64_per_op': 1.013, 'recvfrom_per_op': 1.013, 'sendto_per_op': 1.19, 'epoll_wait_per_op': 0.038, 'futex_per_op': 4.896, 'engine_syncs_per_op': 0.0, 'nvme_w_per_s': '0.00', 'nvme_f_per_s': '0.00', 'nvme_w_await_ms': '0.00', 'nvme_f_await_ms': '0.00', 'nvme_aqu': '0.00', 'nvme_util': '0.00', 'nvme_wkB_per_op': 0.0}
+
+== c1-4096-n256 put
+  allocator (glibc)                       15.06%     74.98 us/op
+  RocksDB                                 14.69%     73.16 us/op
+  kernel: scheduler and switches          11.37%     56.60 us/op
+  HTTP / actix                             8.95%     44.59 us/op
+  kernel: fs and disk                      7.13%     35.49 us/op
+  tokio runtime and sync                   6.40%     31.85 us/op
+  JSON (serde)                             6.21%     30.94 us/op
+  WarpDrive code                           4.42%     22.02 us/op
+  regex (actix router)                     4.17%     20.75 us/op
+  kernel: network                          3.36%     16.74 us/op
+  kernel: other                            3.22%     16.01 us/op
+  CRC32C (crc crate, software)             3.22%     16.01 us/op
+  MD5 (ETag)                               3.14%     15.65 us/op
+  SHA-256 / HMAC                           3.03%     15.10 us/op
+  time / formatting                        2.78%     13.83 us/op
+  kernel: futex                            1.39%      6.92 us/op
+  kernel: memory and faults                0.99%      4.91 us/op
+  compression                              0.26%      1.27 us/op
+  kernel: epoll                            0.18%      0.91 us/op
+  memcpy / memset                          0.04%      0.18 us/op
+  incl: SigV4 verify                       8.08%     40.22 us/op
+  incl: RocksDB                           31.43%    156.51 us/op
+  incl: md5_etag                           3.47%     17.29 us/op
+  incl: compute_checksum (CRC32C)          2.92%     14.56 us/op
+  incl: actix router regex                 4.57%     22.75 us/op
+  incl: warp_meta_store (any)             43.27%    215.47 us/op
+  incl: fdatasync syscall                  6.80%     33.85 us/op
+  incl: sendto/recvfrom                    3.03%     15.10 us/op
+  incl: pwrite64/write                     3.36%     16.74 us/op
+  incl: futex syscall                      6.03%     30.03 us/op
+  incl: epoll_wait                         0.37%      1.82 us/op
+  incl: allocator                         13.30%     66.24 us/op
+  OFF tokio-rt-worker      futex (park, lock, condvar)    1176.37 s  44530.9 us/op
+  OFF wd-bridge-rt         futex (park, lock, condvar)     974.35 s  36883.5 us/op
+  OFF tokio-rt-worker      preempted or yielded             85.73 s   3245.2 us/op
+  OFF wd-bridge-rt         preempted or yielded             39.35 s   1489.8 us/op
+  OFF tokio-rt-worker      fdatasync / journal wait         11.73 s    444.2 us/op
+  OFF wd-bridge-rt         fdatasync / journal wait          5.68 s    215.1 us/op
+  OFF actix-rt|system      preempted or yielded              4.65 s    175.8 us/op
+  OFF wd-snfix             futex (park, lock, condvar)       2.45 s     92.9 us/op
+  OFF wd-bridge-rt         epoll wait (idle for I/O)         1.21 s     46.0 us/op
+  OFF actix-rt|system      other                             0.83 s     31.4 us/op
+== c1-4096-n256 get
+  RocksDB                                 16.93%     35.77 us/op
+  allocator (glibc)                       16.02%     33.86 us/op
+  HTTP / actix                            14.88%     31.45 us/op
+  JSON (serde)                             9.02%     19.06 us/op
+  regex (actix router)                     8.15%     17.23 us/op
+  kernel: network                          7.04%     14.88 us/op
+  WarpDrive code                           5.34%     11.29 us/op
+  kernel: scheduler and switches           4.61%      9.75 us/op
+  SHA-256 / HMAC                           4.37%      9.24 us/op
+  time / formatting                        4.20%      8.87 us/op
+  tokio runtime and sync                   4.13%      8.72 us/op
+  kernel: other                            2.08%      4.40 us/op
+  kernel: fs and disk                      1.25%      2.64 us/op
+  kernel: futex                            1.14%      2.42 us/op
+  kernel: memory and faults                0.55%      1.17 us/op
+  memcpy / memset                          0.17%      0.37 us/op
+  kernel: epoll                            0.07%      0.15 us/op
+  compression                              0.03%      0.07 us/op
+  incl: SigV4 verify                      12.83%     27.12 us/op
+  incl: RocksDB                           32.33%     68.32 us/op
+  incl: md5_etag                           0.00%      0.00 us/op
+  incl: compute_checksum (CRC32C)          0.00%      0.00 us/op
+  incl: actix router regex                 8.39%     17.74 us/op
+  incl: warp_meta_store (any)             35.38%     74.77 us/op
+  incl: fdatasync syscall                  0.00%      0.00 us/op
+  incl: sendto/recvfrom                    6.24%     13.19 us/op
+  incl: pwrite64/write                     0.03%      0.07 us/op
+  incl: futex syscall                      4.47%      9.46 us/op
+  incl: epoll_wait                         0.10%      0.22 us/op
+  incl: allocator                         15.09%     31.89 us/op
+  OFF tokio-rt-worker      futex (park, lock, condvar)    1297.89 s  26649.5 us/op
+  OFF wd-snfix             futex (park, lock, condvar)       7.55 s    155.0 us/op
+  OFF actix-rt|system      other                             1.22 s     25.1 us/op
+  OFF tokio-rt-worker      preempted or yielded              0.28 s      5.7 us/op
+  OFF actix-rt|system      preempted or yielded              0.08 s      1.7 us/op
+  OFF wd-maintenance       other                             0.01 s      0.2 us/op
+  OFF tokio-rt-worker      other                             0.00 s      0.0 us/op
+== c2-4096-n256 put
+  RocksDB                                 15.90%     93.52 us/op
+  allocator (glibc)                       13.64%     80.20 us/op
+  kernel: scheduler and switches          11.61%     68.30 us/op
+  HTTP / actix                             9.50%     55.85 us/op
+  JSON (serde)                             8.36%     49.13 us/op
+  tokio runtime and sync                   6.80%     39.99 us/op
+  kernel: fs and disk                      5.73%     33.71 us/op
+  WarpDrive code                           4.96%     29.19 us/op
+  regex (actix router)                     3.97%     23.35 us/op
+  kernel: network                          3.54%     20.82 us/op
+  time / formatting                        2.94%     17.29 us/op
+  SHA-256 / HMAC                           2.94%     17.29 us/op
+  MD5 (ETag)                               2.74%     16.08 us/op
+  CRC32C (crc crate, software)             2.59%     15.20 us/op
+  kernel: other                            2.42%     14.21 us/op
+  kernel: futex                            1.55%      9.14 us/op
+  kernel: memory and faults                0.47%      2.75 us/op
+  kernel: epoll                            0.17%      0.99 us/op
+  compression                              0.13%      0.77 us/op
+  memcpy / memset                          0.04%      0.22 us/op
+  incl: SigV4 verify                       7.87%     46.27 us/op
+  incl: RocksDB                           30.40%    178.79 us/op
+  incl: md5_etag                           3.02%     17.74 us/op
+  incl: compute_checksum (CRC32C)          2.55%     14.98 us/op
+  incl: actix router regex                 4.31%     25.34 us/op
+  incl: warp_meta_store (any)             42.75%    251.38 us/op
+  incl: fdatasync syscall                  4.74%     27.87 us/op
+  incl: sendto/recvfrom                    2.70%     15.86 us/op
+  incl: pwrite64/write                     2.74%     16.08 us/op
+  incl: futex syscall                      8.15%     47.92 us/op
+  incl: epoll_wait                         0.34%      1.98 us/op
+  incl: allocator                         12.23%     71.93 us/op
+  OFF tokio-rt-worker      futex (park, lock, condvar)    2188.36 s  58700.7 us/op
+  OFF wd-bridge-rt         futex (park, lock, condvar)    1046.45 s  28070.0 us/op
+  OFF tokio-rt-worker      preempted or yielded            102.19 s   2741.0 us/op
+  OFF wd-bridge-rt         preempted or yielded             75.51 s   2025.4 us/op
+  OFF tokio-rt-worker      fdatasync / journal wait         12.36 s    331.6 us/op
+  OFF actix-rt|system      preempted or yielded              6.06 s    162.6 us/op
+  OFF wd-bridge-rt         fdatasync / journal wait          5.75 s    154.3 us/op
+  OFF actix-rt|system      other                             3.16 s     84.7 us/op
+  OFF wd-snfix             futex (park, lock, condvar)       2.74 s     73.6 us/op
+  OFF wd-bridge-rt         other                             1.94 s     52.1 us/op
+== c2-4096-n256 get
+  RocksDB                                 19.52%     65.87 us/op
+  allocator (glibc)                       19.47%     65.69 us/op
+  HTTP / actix                            13.74%     46.36 us/op
+  JSON (serde)                            10.23%     34.53 us/op
+  regex (actix router)                     7.12%     24.02 us/op
+  kernel: network                          5.62%     18.97 us/op
+  SHA-256 / HMAC                           4.36%     14.71 us/op
+  time / formatting                        4.06%     13.69 us/op
+  kernel: scheduler and switches           3.97%     13.39 us/op
+  WarpDrive code                           3.77%     12.73 us/op
+  tokio runtime and sync                   3.15%     10.63 us/op
+  kernel: other                            2.56%      8.65 us/op
+  kernel: futex                            1.10%      3.72 us/op
+  kernel: memory and faults                0.57%      1.92 us/op
+  kernel: fs and disk                      0.55%      1.86 us/op
+  memcpy / memset                          0.11%      0.36 us/op
+  compression                              0.07%      0.24 us/op
+  kernel: epoll                            0.04%      0.12 us/op
+  incl: SigV4 verify                      11.67%     39.39 us/op
+  incl: RocksDB                           39.93%    134.74 us/op
+  incl: md5_etag                           0.00%      0.00 us/op
+  incl: compute_checksum (CRC32C)          0.00%      0.00 us/op
+  incl: actix router regex                 7.37%     24.86 us/op
+  incl: warp_meta_store (any)             43.29%    146.09 us/op
+  incl: fdatasync syscall                  0.00%      0.00 us/op
+  incl: sendto/recvfrom                    4.25%     14.35 us/op
+  incl: pwrite64/write                     0.00%      0.00 us/op
+  incl: futex syscall                      3.63%     12.25 us/op
+  incl: epoll_wait                         0.07%      0.24 us/op
+  incl: allocator                         18.84%     63.59 us/op
+  OFF tokio-rt-worker      futex (park, lock, condvar)    2299.73 s  37349.0 us/op
+  OFF wd-snfix             futex (park, lock, condvar)       7.26 s    117.9 us/op
+  OFF tokio-rt-worker      preempted or yielded              5.32 s     86.3 us/op
+  OFF actix-rt|system      other                             1.87 s     30.5 us/op
+  OFF actix-rt|system      preempted or yielded              0.32 s      5.1 us/op
+  OFF tokio-rt-worker      other                             0.25 s      4.0 us/op
+  OFF actix-rt|system      futex (park, lock, condvar)       0.12 s      1.9 us/op
+  OFF wd-maintenance       other                             0.03 s      0.4 us/op
+  OFF actix-rt|system      network wait                      0.00 s      0.0 us/op
+  OFF wd-maintenance       preempted or yielded              0.00 s      0.0 us/op
+== c2-1048576-n64 put
+  MD5 (ETag)                              34.34%   3188.89 us/op
+  CRC32C (crc crate, software)            30.35%   2818.35 us/op
+  kernel: fs and disk                     10.45%    970.46 us/op
+  HTTP / actix                             7.84%    728.25 us/op
+  allocator (glibc)                        4.87%    452.35 us/op
+  kernel: memory and faults                3.28%    304.77 us/op
+  kernel: network                          3.26%    303.17 us/op
+  kernel: scheduler and switches           1.50%    139.55 us/op
+  RocksDB                                  0.86%     80.20 us/op
+  tokio runtime and sync                   0.67%     62.56 us/op
+  WarpDrive code                           0.59%     54.54 us/op
+  regex (actix router)                     0.48%     44.91 us/op
+  kernel: other                            0.45%     41.71 us/op
+  JSON (serde)                             0.45%     41.71 us/op
+  SHA-256 / HMAC                           0.24%     22.46 us/op
+  time / formatting                        0.22%     20.85 us/op
+  kernel: futex                            0.09%      8.02 us/op
+  kernel: epoll                            0.05%      4.81 us/op
+  incl: SigV4 verify                       0.54%     49.73 us/op
+  incl: RocksDB                            2.14%    198.90 us/op
+  incl: md5_etag                          35.18%   3267.49 us/op
+  incl: compute_checksum (CRC32C)         30.86%   2866.47 us/op
+  incl: actix router regex                 0.52%     48.12 us/op
+  incl: warp_meta_store (any)              4.85%    450.74 us/op
+  incl: fdatasync syscall                  2.68%    248.63 us/op
+  incl: sendto/recvfrom                    2.75%    255.05 us/op
+  incl: pwrite64/write                    10.14%    941.59 us/op
+  incl: futex syscall                      0.50%     46.52 us/op
+  incl: epoll_wait                         0.17%     16.04 us/op
+  incl: allocator                          1.05%     97.85 us/op
+  OFF tokio-rt-worker      futex (park, lock, condvar)     606.67 s 281256.0 us/op
+  OFF wd-bridge-rt         futex (park, lock, condvar)     174.61 s  80950.7 us/op
+  OFF wd-bridge-rt         epoll wait (idle for I/O)         9.85 s   4567.4 us/op
+  OFF tokio-rt-worker      preempted or yielded              9.54 s   4422.8 us/op
+  OFF tokio-rt-worker      fdatasync / journal wait          7.90 s   3661.3 us/op
+  OFF wd-bridge-rt         fdatasync / journal wait          3.01 s   1393.6 us/op
+  OFF actix-rt|system      other                             2.84 s   1317.5 us/op
+  OFF wd-snfix             futex (park, lock, condvar)       2.03 s    942.0 us/op
+  OFF tokio-rt-worker      other                             0.68 s    313.4 us/op
+  OFF actix-rt|system      epoll wait (idle for I/O)         0.36 s    169.1 us/op
+== c2-1048576-n64 get
+  HTTP / actix                            20.44%    311.00 us/op
+  kernel: network                         16.72%    254.41 us/op
+  kernel: fs and disk                     16.26%    247.40 us/op
+  kernel: memory and faults               14.45%    219.88 us/op
+  tokio runtime and sync                  12.95%    197.04 us/op
+  allocator (glibc)                        4.42%     67.24 us/op
+  RocksDB                                  2.92%     44.39 us/op
+  JSON (serde)                             2.80%     42.57 us/op
+  regex (actix router)                     2.39%     36.34 us/op
+  kernel: scheduler and switches           1.84%     28.04 us/op
+  WarpDrive code                           1.48%     22.59 us/op
+  time / formatting                        1.30%     19.73 us/op
+  SHA-256 / HMAC                           0.90%     13.76 us/op
+  kernel: other                            0.63%      9.61 us/op
+  kernel: futex                            0.48%      7.27 us/op
+  kernel: epoll                            0.02%      0.26 us/op
+  incl: SigV4 verify                       2.82%     42.83 us/op
+  incl: RocksDB                            6.98%    106.18 us/op
+  incl: md5_etag                           0.00%      0.00 us/op
+  incl: compute_checksum (CRC32C)          0.00%      0.00 us/op
+  incl: actix router regex                 2.49%     37.90 us/op
+  incl: warp_meta_store (any)              7.93%    120.72 us/op
+  incl: fdatasync syscall                  0.00%      0.00 us/op
+  incl: sendto/recvfrom                   28.97%    440.81 us/op
+  incl: pwrite64/write                     0.02%      0.26 us/op
+  incl: futex syscall                      1.30%     19.73 us/op
+  incl: epoll_wait                         0.05%      0.78 us/op
+  incl: allocator                          4.28%     65.16 us/op
+  OFF tokio-rt-worker      futex (park, lock, condvar)     627.85 s  47604.2 us/op
+  OFF wd-snfix             futex (park, lock, condvar)       7.97 s    604.2 us/op
+  OFF actix-rt|system      other                             4.25 s    322.5 us/op
+  OFF actix-rt|system      preempted or yielded              2.31 s    175.4 us/op
+  OFF tokio-rt-worker      preempted or yielded              1.86 s    140.7 us/op
+  OFF tokio-rt-worker      other                             0.14 s     10.7 us/op
+  OFF actix-rt|system      futex (park, lock, condvar)       0.13 s      9.5 us/op
+  OFF actix-rt|system      network wait                      0.09 s      6.8 us/op
+  OFF wd-maintenance       other                             0.01 s      0.5 us/op
+== c8-4096-n256 put
+  RocksDB                                 16.83%    113.95 us/op
+  allocator (glibc)                       13.88%     93.93 us/op
+  kernel: scheduler and switches          12.22%     82.73 us/op
+  HTTP / actix                             9.57%     64.78 us/op
+  JSON (serde)                             7.52%     50.93 us/op
+  tokio runtime and sync                   6.91%     46.74 us/op
+  kernel: network                          5.14%     34.79 us/op
+  WarpDrive code                           4.74%     32.10 us/op
+  regex (actix router)                     3.71%     25.09 us/op
+  kernel: fs and disk                      3.64%     24.61 us/op
+  SHA-256 / HMAC                           2.87%     19.40 us/op
+  time / formatting                        2.74%     18.52 us/op
+  kernel: other                            2.63%     17.82 us/op
+  MD5 (ETag)                               2.19%     14.82 us/op
+  CRC32C (crc crate, software)             2.08%     14.11 us/op
+  kernel: futex                            1.69%     11.42 us/op
+  kernel: memory and faults                0.67%      4.54 us/op
+  compression                              0.51%      3.48 us/op
+  kernel: epoll                            0.44%      3.00 us/op
+  memcpy / memset                          0.01%      0.09 us/op
+  incl: SigV4 verify                       7.42%     50.23 us/op
+  incl: RocksDB                           30.91%    209.20 us/op
+  incl: md5_etag                           2.58%     17.46 us/op
+  incl: compute_checksum (CRC32C)          2.06%     13.94 us/op
+  incl: actix router regex                 4.09%     27.69 us/op
+  incl: warp_meta_store (any)             40.13%    271.60 us/op
+  incl: fdatasync syscall                  1.76%     11.91 us/op
+  incl: sendto/recvfrom                    3.54%     23.99 us/op
+  incl: pwrite64/write                     2.77%     18.74 us/op
+  incl: futex syscall                     10.97%     74.26 us/op
+  incl: epoll_wait                         1.52%     10.27 us/op
+  incl: allocator                         12.80%     86.65 us/op
+  OFF tokio-rt-worker      futex (park, lock, condvar)    2538.35 s  25281.6 us/op
+  OFF wd-bridge-rt         futex (park, lock, condvar)    1584.84 s  15784.8 us/op
+  OFF actix-rt|system      epoll wait (idle for I/O)        43.97 s    437.9 us/op
+  OFF tokio-rt-worker      fdatasync / journal wait         12.87 s    128.2 us/op
+  OFF tokio-rt-worker      preempted or yielded             12.32 s    122.7 us/op
+  OFF wd-bridge-rt         preempted or yielded             10.35 s    103.0 us/op
+  OFF wd-bridge-rt         epoll wait (idle for I/O)         8.63 s     86.0 us/op
+  OFF rocksdb:high         futex (park, lock, condvar)       7.39 s     73.6 us/op
+  OFF wd-bridge-rt         other                             7.15 s     71.2 us/op
+  OFF wd-bridge-rt         fdatasync / journal wait          5.96 s     59.3 us/op
+== c8-4096-n256 get
+  allocator (glibc)                       19.21%     64.54 us/op
+  RocksDB                                 17.08%     57.38 us/op
+  HTTP / actix                            12.87%     43.23 us/op
+  JSON (serde)                             9.93%     33.35 us/op
+  kernel: network                          8.23%     27.66 us/op
+  regex (actix router)                     6.65%     22.32 us/op
+  kernel: scheduler and switches           4.97%     16.70 us/op
+  SHA-256 / HMAC                           4.62%     15.51 us/op
+  WarpDrive code                           4.19%     14.09 us/op
+  time / formatting                        3.96%     13.29 us/op
+  tokio runtime and sync                   3.24%     10.88 us/op
+  kernel: other                            2.61%      8.77 us/op
+  kernel: futex                            0.89%      2.98 us/op
+  kernel: fs and disk                      0.79%      2.67 us/op
+  kernel: memory and faults                0.63%      2.11 us/op
+  compression                              0.06%      0.22 us/op
+  kernel: epoll                            0.04%      0.14 us/op
+  memcpy / memset                          0.02%      0.08 us/op
+  incl: SigV4 verify                      12.11%     40.67 us/op
+  incl: RocksDB                           37.62%    126.38 us/op
+  incl: md5_etag                           0.00%      0.00 us/op
+  incl: compute_checksum (CRC32C)          0.00%      0.00 us/op
+  incl: actix router regex                 7.40%     24.87 us/op
+  incl: warp_meta_store (any)             41.17%    138.31 us/op
+  incl: fdatasync syscall                  0.00%      0.00 us/op
+  incl: sendto/recvfrom                    4.21%     14.14 us/op
+  incl: pwrite64/write                     0.00%      0.02 us/op
+  incl: futex syscall                      4.28%     14.38 us/op
+  incl: epoll_wait                         0.09%      0.31 us/op
+  incl: allocator                         18.36%     61.67 us/op
+  OFF tokio-rt-worker      futex (park, lock, condvar)    2559.51 s  10474.9 us/op
+  OFF tokio-rt-worker      preempted or yielded              8.83 s     36.1 us/op
+  OFF actix-rt|system      other                             8.58 s     35.1 us/op
+  OFF wd-snfix             futex (park, lock, condvar)       7.26 s     29.7 us/op
+  OFF actix-rt|system      futex (park, lock, condvar)       1.34 s      5.5 us/op
+  OFF tokio-rt-worker      other                             0.73 s      3.0 us/op
+  OFF actix-rt|system      preempted or yielded              0.64 s      2.6 us/op
+  OFF actix-rt|system      network wait                      0.00 s      0.0 us/op

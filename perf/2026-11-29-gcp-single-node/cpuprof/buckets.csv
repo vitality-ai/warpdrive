@@ -1,0 +1,245 @@
+config,phase,bucket,share_pct,us_per_op
+c1-4096-n256,put,allocator (glibc),15.06,74.98
+c1-4096-n256,put,RocksDB,14.69,73.16
+c1-4096-n256,put,kernel: scheduler and switches,11.37,56.6
+c1-4096-n256,put,HTTP / actix,8.95,44.59
+c1-4096-n256,put,kernel: fs and disk,7.13,35.49
+c1-4096-n256,put,tokio runtime and sync,6.4,31.85
+c1-4096-n256,put,JSON (serde),6.21,30.94
+c1-4096-n256,put,WarpDrive code,4.42,22.02
+c1-4096-n256,put,regex (actix router),4.17,20.75
+c1-4096-n256,put,kernel: network,3.36,16.74
+c1-4096-n256,put,kernel: other,3.22,16.01
+c1-4096-n256,put,"CRC32C (crc crate, software)",3.22,16.01
+c1-4096-n256,put,MD5 (ETag),3.14,15.65
+c1-4096-n256,put,SHA-256 / HMAC,3.03,15.1
+c1-4096-n256,put,time / formatting,2.78,13.83
+c1-4096-n256,put,kernel: futex,1.39,6.92
+c1-4096-n256,put,kernel: memory and faults,0.99,4.91
+c1-4096-n256,put,compression,0.26,1.27
+c1-4096-n256,put,kernel: epoll,0.18,0.91
+c1-4096-n256,put,memcpy / memset,0.04,0.18
+c1-4096-n256,put,incl: SigV4 verify,8.08,40.22
+c1-4096-n256,put,incl: RocksDB,31.43,156.51
+c1-4096-n256,put,incl: md5_etag,3.47,17.29
+c1-4096-n256,put,incl: compute_checksum (CRC32C),2.92,14.56
+c1-4096-n256,put,incl: actix router regex,4.57,22.75
+c1-4096-n256,put,incl: warp_meta_store (any),43.27,215.47
+c1-4096-n256,put,incl: fdatasync syscall,6.8,33.85
+c1-4096-n256,put,incl: sendto/recvfrom,3.03,15.1
+c1-4096-n256,put,incl: pwrite64/write,3.36,16.74
+c1-4096-n256,put,incl: futex syscall,6.03,30.03
+c1-4096-n256,put,incl: epoll_wait,0.37,1.82
+c1-4096-n256,put,incl: allocator,13.3,66.24
+c1-4096-n256,get,RocksDB,16.93,35.77
+c1-4096-n256,get,allocator (glibc),16.02,33.86
+c1-4096-n256,get,HTTP / actix,14.88,31.45
+c1-4096-n256,get,JSON (serde),9.02,19.06
+c1-4096-n256,get,regex (actix router),8.15,17.23
+c1-4096-n256,get,kernel: network,7.04,14.88
+c1-4096-n256,get,WarpDrive code,5.34,11.29
+c1-4096-n256,get,kernel: scheduler and switches,4.61,9.75
+c1-4096-n256,get,SHA-256 / HMAC,4.37,9.24
+c1-4096-n256,get,time / formatting,4.2,8.87
+c1-4096-n256,get,tokio runtime and sync,4.13,8.72
+c1-4096-n256,get,kernel: other,2.08,4.4
+c1-4096-n256,get,kernel: fs and disk,1.25,2.64
+c1-4096-n256,get,kernel: futex,1.14,2.42
+c1-4096-n256,get,kernel: memory and faults,0.55,1.17
+c1-4096-n256,get,memcpy / memset,0.17,0.37
+c1-4096-n256,get,kernel: epoll,0.07,0.15
+c1-4096-n256,get,compression,0.03,0.07
+c1-4096-n256,get,incl: SigV4 verify,12.83,27.12
+c1-4096-n256,get,incl: RocksDB,32.33,68.32
+c1-4096-n256,get,incl: md5_etag,0.0,0.0
+c1-4096-n256,get,incl: compute_checksum (CRC32C),0.0,0.0
+c1-4096-n256,get,incl: actix router regex,8.39,17.74
+c1-4096-n256,get,incl: warp_meta_store (any),35.38,74.77
+c1-4096-n256,get,incl: fdatasync syscall,0.0,0.0
+c1-4096-n256,get,incl: sendto/recvfrom,6.24,13.19
+c1-4096-n256,get,incl: pwrite64/write,0.03,0.07
+c1-4096-n256,get,incl: futex syscall,4.47,9.46
+c1-4096-n256,get,incl: epoll_wait,0.1,0.22
+c1-4096-n256,get,incl: allocator,15.09,31.89
+c2-4096-n256,put,RocksDB,15.9,93.52
+c2-4096-n256,put,allocator (glibc),13.64,80.2
+c2-4096-n256,put,kernel: scheduler and switches,11.61,68.3
+c2-4096-n256,put,HTTP / actix,9.5,55.85
+c2-4096-n256,put,JSON (serde),8.36,49.13
+c2-4096-n256,put,tokio runtime and sync,6.8,39.99
+c2-4096-n256,put,kernel: fs and disk,5.73,33.71
+c2-4096-n256,put,WarpDrive code,4.96,29.19
+c2-4096-n256,put,regex (actix router),3.97,23.35
+c2-4096-n256,put,kernel: network,3.54,20.82
+c2-4096-n256,put,time / formatting,2.94,17.29
+c2-4096-n256,put,SHA-256 / HMAC,2.94,17.29
+c2-4096-n256,put,MD5 (ETag),2.74,16.08
+c2-4096-n256,put,"CRC32C (crc crate, software)",2.59,15.2
+c2-4096-n256,put,kernel: other,2.42,14.21
+c2-4096-n256,put,kernel: futex,1.55,9.14
+c2-4096-n256,put,kernel: memory and faults,0.47,2.75
+c2-4096-n256,put,kernel: epoll,0.17,0.99
+c2-4096-n256,put,compression,0.13,0.77
+c2-4096-n256,put,memcpy / memset,0.04,0.22
+c2-4096-n256,put,incl: SigV4 verify,7.87,46.27
+c2-4096-n256,put,incl: RocksDB,30.4,178.79
+c2-4096-n256,put,incl: md5_etag,3.02,17.74
+c2-4096-n256,put,incl: compute_checksum (CRC32C),2.55,14.98
+c2-4096-n256,put,incl: actix router regex,4.31,25.34
+c2-4096-n256,put,incl: warp_meta_store (any),42.75,251.38
+c2-4096-n256,put,incl: fdatasync syscall,4.74,27.87
+c2-4096-n256,put,incl: sendto/recvfrom,2.7,15.86
+c2-4096-n256,put,incl: pwrite64/write,2.74,16.08
+c2-4096-n256,put,incl: futex syscall,8.15,47.92
+c2-4096-n256,put,incl: epoll_wait,0.34,1.98
+c2-4096-n256,put,incl: allocator,12.23,71.93
+c2-4096-n256,get,RocksDB,19.52,65.87
+c2-4096-n256,get,allocator (glibc),19.47,65.69
+c2-4096-n256,get,HTTP / actix,13.74,46.36
+c2-4096-n256,get,JSON (serde),10.23,34.53
+c2-4096-n256,get,regex (actix router),7.12,24.02
+c2-4096-n256,get,kernel: network,5.62,18.97
+c2-4096-n256,get,SHA-256 / HMAC,4.36,14.71
+c2-4096-n256,get,time / formatting,4.06,13.69
+c2-4096-n256,get,kernel: scheduler and switches,3.97,13.39
+c2-4096-n256,get,WarpDrive code,3.77,12.73
+c2-4096-n256,get,tokio runtime and sync,3.15,10.63
+c2-4096-n256,get,kernel: other,2.56,8.65
+c2-4096-n256,get,kernel: futex,1.1,3.72
+c2-4096-n256,get,kernel: memory and faults,0.57,1.92
+c2-4096-n256,get,kernel: fs and disk,0.55,1.86
+c2-4096-n256,get,memcpy / memset,0.11,0.36
+c2-4096-n256,get,compression,0.07,0.24
+c2-4096-n256,get,kernel: epoll,0.04,0.12
+c2-4096-n256,get,incl: SigV4 verify,11.67,39.39
+c2-4096-n256,get,incl: RocksDB,39.93,134.74
+c2-4096-n256,get,incl: md5_etag,0.0,0.0
+c2-4096-n256,get,incl: compute_checksum (CRC32C),0.0,0.0
+c2-4096-n256,get,incl: actix router regex,7.37,24.86
+c2-4096-n256,get,incl: warp_meta_store (any),43.29,146.09
+c2-4096-n256,get,incl: fdatasync syscall,0.0,0.0
+c2-4096-n256,get,incl: sendto/recvfrom,4.25,14.35
+c2-4096-n256,get,incl: pwrite64/write,0.0,0.0
+c2-4096-n256,get,incl: futex syscall,3.63,12.25
+c2-4096-n256,get,incl: epoll_wait,0.07,0.24
+c2-4096-n256,get,incl: allocator,18.84,63.59
+c2-1048576-n64,put,MD5 (ETag),34.34,3188.89
+c2-1048576-n64,put,"CRC32C (crc crate, software)",30.35,2818.35
+c2-1048576-n64,put,kernel: fs and disk,10.45,970.46
+c2-1048576-n64,put,HTTP / actix,7.84,728.25
+c2-1048576-n64,put,allocator (glibc),4.87,452.35
+c2-1048576-n64,put,kernel: memory and faults,3.28,304.77
+c2-1048576-n64,put,kernel: network,3.26,303.17
+c2-1048576-n64,put,kernel: scheduler and switches,1.5,139.55
+c2-1048576-n64,put,RocksDB,0.86,80.2
+c2-1048576-n64,put,tokio runtime and sync,0.67,62.56
+c2-1048576-n64,put,WarpDrive code,0.59,54.54
+c2-1048576-n64,put,regex (actix router),0.48,44.91
+c2-1048576-n64,put,kernel: other,0.45,41.71
+c2-1048576-n64,put,JSON (serde),0.45,41.71
+c2-1048576-n64,put,SHA-256 / HMAC,0.24,22.46
+c2-1048576-n64,put,time / formatting,0.22,20.85
+c2-1048576-n64,put,kernel: futex,0.09,8.02
+c2-1048576-n64,put,kernel: epoll,0.05,4.81
+c2-1048576-n64,put,incl: SigV4 verify,0.54,49.73
+c2-1048576-n64,put,incl: RocksDB,2.14,198.9
+c2-1048576-n64,put,incl: md5_etag,35.18,3267.49
+c2-1048576-n64,put,incl: compute_checksum (CRC32C),30.86,2866.47
+c2-1048576-n64,put,incl: actix router regex,0.52,48.12
+c2-1048576-n64,put,incl: warp_meta_store (any),4.85,450.74
+c2-1048576-n64,put,incl: fdatasync syscall,2.68,248.63
+c2-1048576-n64,put,incl: sendto/recvfrom,2.75,255.05
+c2-1048576-n64,put,incl: pwrite64/write,10.14,941.59
+c2-1048576-n64,put,incl: futex syscall,0.5,46.52
+c2-1048576-n64,put,incl: epoll_wait,0.17,16.04
+c2-1048576-n64,put,incl: allocator,1.05,97.85
+c2-1048576-n64,get,HTTP / actix,20.44,311.0
+c2-1048576-n64,get,kernel: network,16.72,254.41
+c2-1048576-n64,get,kernel: fs and disk,16.26,247.4
+c2-1048576-n64,get,kernel: memory and faults,14.45,219.88
+c2-1048576-n64,get,tokio runtime and sync,12.95,197.04
+c2-1048576-n64,get,allocator (glibc),4.42,67.24
+c2-1048576-n64,get,RocksDB,2.92,44.39
+c2-1048576-n64,get,JSON (serde),2.8,42.57
+c2-1048576-n64,get,regex (actix router),2.39,36.34
+c2-1048576-n64,get,kernel: scheduler and switches,1.84,28.04
+c2-1048576-n64,get,WarpDrive code,1.48,22.59
+c2-1048576-n64,get,time / formatting,1.3,19.73
+c2-1048576-n64,get,SHA-256 / HMAC,0.9,13.76
+c2-1048576-n64,get,kernel: other,0.63,9.61
+c2-1048576-n64,get,kernel: futex,0.48,7.27
+c2-1048576-n64,get,kernel: epoll,0.02,0.26
+c2-1048576-n64,get,incl: SigV4 verify,2.82,42.83
+c2-1048576-n64,get,incl: RocksDB,6.98,106.18
+c2-1048576-n64,get,incl: md5_etag,0.0,0.0
+c2-1048576-n64,get,incl: compute_checksum (CRC32C),0.0,0.0
+c2-1048576-n64,get,incl: actix router regex,2.49,37.9
+c2-1048576-n64,get,incl: warp_meta_store (any),7.93,120.72
+c2-1048576-n64,get,incl: fdatasync syscall,0.0,0.0
+c2-1048576-n64,get,incl: sendto/recvfrom,28.97,440.81
+c2-1048576-n64,get,incl: pwrite64/write,0.02,0.26
+c2-1048576-n64,get,incl: futex syscall,1.3,19.73
+c2-1048576-n64,get,incl: epoll_wait,0.05,0.78
+c2-1048576-n64,get,incl: allocator,4.28,65.16
+c8-4096-n256,put,RocksDB,16.83,113.95
+c8-4096-n256,put,allocator (glibc),13.88,93.93
+c8-4096-n256,put,kernel: scheduler and switches,12.22,82.73
+c8-4096-n256,put,HTTP / actix,9.57,64.78
+c8-4096-n256,put,JSON (serde),7.52,50.93
+c8-4096-n256,put,tokio runtime and sync,6.91,46.74
+c8-4096-n256,put,kernel: network,5.14,34.79
+c8-4096-n256,put,WarpDrive code,4.74,32.1
+c8-4096-n256,put,regex (actix router),3.71,25.09
+c8-4096-n256,put,kernel: fs and disk,3.64,24.61
+c8-4096-n256,put,SHA-256 / HMAC,2.87,19.4
+c8-4096-n256,put,time / formatting,2.74,18.52
+c8-4096-n256,put,kernel: other,2.63,17.82
+c8-4096-n256,put,MD5 (ETag),2.19,14.82
+c8-4096-n256,put,"CRC32C (crc crate, software)",2.08,14.11
+c8-4096-n256,put,kernel: futex,1.69,11.42
+c8-4096-n256,put,kernel: memory and faults,0.67,4.54
+c8-4096-n256,put,compression,0.51,3.48
+c8-4096-n256,put,kernel: epoll,0.44,3.0
+c8-4096-n256,put,memcpy / memset,0.01,0.09
+c8-4096-n256,put,incl: SigV4 verify,7.42,50.23
+c8-4096-n256,put,incl: RocksDB,30.91,209.2
+c8-4096-n256,put,incl: md5_etag,2.58,17.46
+c8-4096-n256,put,incl: compute_checksum (CRC32C),2.06,13.94
+c8-4096-n256,put,incl: actix router regex,4.09,27.69
+c8-4096-n256,put,incl: warp_meta_store (any),40.13,271.6
+c8-4096-n256,put,incl: fdatasync syscall,1.76,11.91
+c8-4096-n256,put,incl: sendto/recvfrom,3.54,23.99
+c8-4096-n256,put,incl: pwrite64/write,2.77,18.74
+c8-4096-n256,put,incl: futex syscall,10.97,74.26
+c8-4096-n256,put,incl: epoll_wait,1.52,10.27
+c8-4096-n256,put,incl: allocator,12.8,86.65
+c8-4096-n256,get,allocator (glibc),19.21,64.54
+c8-4096-n256,get,RocksDB,17.08,57.38
+c8-4096-n256,get,HTTP / actix,12.87,43.23
+c8-4096-n256,get,JSON (serde),9.93,33.35
+c8-4096-n256,get,kernel: network,8.23,27.66
+c8-4096-n256,get,regex (actix router),6.65,22.32
+c8-4096-n256,get,kernel: scheduler and switches,4.97,16.7
+c8-4096-n256,get,SHA-256 / HMAC,4.62,15.51
+c8-4096-n256,get,WarpDrive code,4.19,14.09
+c8-4096-n256,get,time / formatting,3.96,13.29
+c8-4096-n256,get,tokio runtime and sync,3.24,10.88
+c8-4096-n256,get,kernel: other,2.61,8.77
+c8-4096-n256,get,kernel: futex,0.89,2.98
+c8-4096-n256,get,kernel: fs and disk,0.79,2.67
+c8-4096-n256,get,kernel: memory and faults,0.63,2.11
+c8-4096-n256,get,compression,0.06,0.22
+c8-4096-n256,get,kernel: epoll,0.04,0.14
+c8-4096-n256,get,memcpy / memset,0.02,0.08
+c8-4096-n256,get,incl: SigV4 verify,12.11,40.67
+c8-4096-n256,get,incl: RocksDB,37.62,126.38
+c8-4096-n256,get,incl: md5_etag,0.0,0.0
+c8-4096-n256,get,incl: compute_checksum (CRC32C),0.0,0.0
+c8-4096-n256,get,incl: actix router regex,7.4,24.87
+c8-4096-n256,get,incl: warp_meta_store (any),41.17,138.31
+c8-4096-n256,get,incl: fdatasync syscall,0.0,0.0
+c8-4096-n256,get,incl: sendto/recvfrom,4.21,14.14
+c8-4096-n256,get,incl: pwrite64/write,0.0,0.02
+c8-4096-n256,get,incl: futex syscall,4.28,14.38
+c8-4096-n256,get,incl: epoll_wait,0.09,0.31
+c8-4096-n256,get,incl: allocator,18.36,61.67

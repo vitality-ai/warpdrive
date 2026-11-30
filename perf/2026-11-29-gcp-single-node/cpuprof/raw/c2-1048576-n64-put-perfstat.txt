@@ -1,0 +1,34 @@
+
+ Performance counter stats for process id '51023':
+
+          19578.18 msec task-clock                       #    1.955 CPUs utilized             
+             52010      context-switches                 #    2.657 K/sec                     
+              2617      cpu-migrations                   #  133.669 /sec                      
+             53291      page-faults                      #    2.722 K/sec                     
+                32      syscalls:sys_enter_fsync         #    1.634 /sec                      
+              3476      syscalls:sys_enter_fdatasync     #  177.545 /sec                      
+                 0      syscalls:sys_enter_sync_file_range #    0.000 /sec                      
+              7066      syscalls:sys_enter_write         #  360.912 /sec                      
+              2103      syscalls:sys_enter_pwrite64      #  107.415 /sec                      
+                 0      syscalls:sys_enter_writev        #    0.000 /sec                      
+                 0      syscalls:sys_enter_pwritev       #    0.000 /sec                      
+                 0      syscalls:sys_enter_read          #    0.000 /sec                      
+                 0      syscalls:sys_enter_pread64       #    0.000 /sec                      
+                 0      syscalls:sys_enter_readv         #    0.000 /sec                      
+             27344      syscalls:sys_enter_recvfrom      #    1.397 K/sec                     
+              2111      syscalls:sys_enter_sendto        #  107.824 /sec                      
+                 0      syscalls:sys_enter_sendmsg       #    0.000 /sec                      
+                 0      syscalls:sys_enter_recvmsg       #    0.000 /sec                      
+              4637      syscalls:sys_enter_epoll_wait    #  236.845 /sec                      
+                 0      syscalls:sys_enter_epoll_pwait   #    0.000 /sec                      
+             28577      syscalls:sys_enter_futex         #    1.460 K/sec                     
+                 0      syscalls:sys_enter_io_uring_enter #    0.000 /sec                      
+                64      syscalls:sys_enter_openat        #    3.269 /sec                      
+                32      syscalls:sys_enter_close         #    1.634 /sec                      
+                 9      syscalls:sys_enter_mmap          #    0.460 /sec                      
+                18      syscalls:sys_enter_munmap        #    0.919 /sec                      
+                23      syscalls:sys_enter_madvise       #    1.175 /sec                      
+             82750      raw_syscalls:sys_enter           #    4.227 K/sec                     
+
+      10.016639879 seconds time elapsed
+

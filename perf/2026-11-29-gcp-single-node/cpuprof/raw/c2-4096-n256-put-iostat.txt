@@ -1,0 +1,7 @@
+Linux 6.8.0-1074-gcp (wln-0) 	11/30/26 	_x86_64_	(8 CPU)
+
+
+Device            r/s     rkB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wkB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dkB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme0n1          0.00      0.00     0.00   0.00    0.00     0.00 6701.00  65879.60  7316.90  52.20    0.10     9.83    0.00      0.00     0.00   0.00    0.00     0.00 2172.00    0.02    0.70  54.14
+
+

@@ -1,0 +1,34 @@
+one-thread-alone
+hash,bytes,us_per_call,MB_per_s,_
+crc32c crc::Table<1> (server),4096,10.080,406,0
+crc32c crc::Table<16>,4096,4.905,835,0
+crc32c crate (SSE4.2),4096,0.243,16832,0
+crc32 crc32fast (PCLMUL),4096,0.188,21734,0
+md5 0.7 (server),4096,9.214,445,0
+md-5 0.10 asm,4096,8.441,485,0
+sha256 sha2 0.10,4096,19.723,208,0
+crc32c crc::Table<1> (server),1048576,2504.699,419,0
+crc32c crc::Table<16>,1048576,434.083,2416,0
+crc32c crate (SSE4.2),1048576,53.186,19715,0
+crc32 crc32fast (PCLMUL),1048576,47.927,21879,0
+md5 0.7 (server),1048576,2324.161,451,0
+md-5 0.10 asm,1048576,2124.559,494,0
+sha256 sha2 0.10,1048576,4972.407,211,0
+sha_ni false
+two-siblings-busy
+hash,bytes,us_per_call,MB_per_s,_
+crc32c crc::Table<1> (server),4096,10.580,387,0
+crc32c crc::Table<16>,4096,8.249,497,0
+crc32c crate (SSE4.2),4096,0.470,8715,0
+crc32 crc32fast (PCLMUL),4096,0.312,13108,0
+md5 0.7 (server),4096,11.936,343,0
+md-5 0.10 asm,4096,9.132,449,0
+sha256 sha2 0.10,4096,39.642,103,0
+crc32c crc::Table<1> (server),1048576,2538.394,413,0
+crc32c crc::Table<16>,1048576,867.552,1209,0
+crc32c crate (SSE4.2),1048576,105.583,9931,0
+crc32 crc32fast (PCLMUL),1048576,83.272,12592,0
+md5 0.7 (server),1048576,3010.883,348,0
+md-5 0.10 asm,1048576,2303.899,455,0
+sha256 sha2 0.10,1048576,9966.964,105,0
+sha_ni false

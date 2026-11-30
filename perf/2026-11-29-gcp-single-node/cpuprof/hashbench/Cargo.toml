@@ -1,0 +1,14 @@
+[package]
+name = "hashbench"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+crc = "=3.4.0"
+crc32c = "0.6"
+crc32fast = "1"
+md5 = "=0.7.0"
+md5_asm_crate = { package = "md-5", version = "0.10", features = ["asm"] }
+#{ version = "0.10", features = ["asm"] }
+sha2 = "0.10"
+[profile.release]
+opt-level = 3

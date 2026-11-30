@@ -1,0 +1,6 @@
+    51.29%  wd-snfix           
+    26.09%  [kernel.kallsyms]  
+    21.85%  libc.so.6          
+     0.42%  libstdc++.so.6.0.30
+     0.35%  [vdso]             
+     0.02%  libm.so.6          

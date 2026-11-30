@@ -38,6 +38,8 @@ Mean of 2 runs, ops/s, and server cores used:
 2. **PUTs fall off at 8 vCPUs.** Four cores give 2.5x one core (63% efficiency), and the server uses only 6.0 of
    its 8 vCPUs: it isn't CPU-bound there. The NVMe is 71 to 76% busy and weak PUT p50 rises from 7.9 to 11.0 ms,
    so PUTs wait on syncs to the one disk. Up to 4 vCPUs they scale at 91 to 96% per core.
+   Profiled later (`../cpuprof`): the device is lightly loaded (flush await 0.03 ms, queue depth 1.1). PUTs wait on
+   three serialized commit paths per PUT, not on the disk itself.
 3. Clients were never the limit at 4 KB: at most 1.3 of each client's 2 vCPUs.
 
 ## 1 MB: the node outgrows the test setup at 4 vCPUs
