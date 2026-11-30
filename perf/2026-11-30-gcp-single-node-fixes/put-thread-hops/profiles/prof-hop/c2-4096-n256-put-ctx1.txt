@@ -1,0 +1,2 @@
+voluntary_ctxt_switches:	25
+nonvoluntary_ctxt_switches:	1

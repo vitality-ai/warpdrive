@@ -1,0 +1,3 @@
+39450.16,msec,task-clock,39450161400,100.00,1.972,CPUs utilized
+272930,,context-switches,39450392468,100.00,6.918,K/sec
+17668,,page-faults,39450414661,100.00,447.856,/sec

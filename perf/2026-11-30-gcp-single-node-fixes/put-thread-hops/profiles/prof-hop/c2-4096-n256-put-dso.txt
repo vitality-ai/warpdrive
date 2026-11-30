@@ -1,0 +1,5 @@
+    50.79%  wd-hop             
+    27.47%  [kernel.kallsyms]  
+    20.85%  libc.so.6          
+     0.58%  libstdc++.so.6.0.30
+     0.31%  [vdso]             

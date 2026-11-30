@@ -1,0 +1,6 @@
+    51.27%  wd-m256            
+    25.28%  [kernel.kallsyms]  
+    22.82%  libc.so.6          
+     0.46%  libstdc++.so.6.0.30
+     0.15%  [vdso]             
+     0.02%  libm.so.6          

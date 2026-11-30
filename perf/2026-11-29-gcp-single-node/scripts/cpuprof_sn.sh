@@ -9,7 +9,7 @@
 # The n2 VM exposes no hardware counters (cycles, instructions), so there is no IPC.
 R=${R:-~/cpuprof-sn}; rm -rf $R; mkdir -p $R/raw; exec > $R/driver.log 2>&1
 log() { echo "$(date -u +%T) $*" | tee -a $R/progress.log; }
-DUR=${DUR:-60}; BIN=wd-snfix; IP=10.128.0.50; C2=10.128.0.48
+DUR=${DUR:-60}; BIN=${BIN:-wd-snfix}; IP=10.128.0.50; C2=10.128.0.48
 CONFIGS=${CONFIGS:-"1:4096:256 2:4096:256 2:1048576:64 8:4096:256"}
 NSSH="ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -n"
 SCP="scp -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR"
