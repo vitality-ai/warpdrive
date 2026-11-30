@@ -67,10 +67,12 @@ pub trait Storage: Send + Sync {
     /// `read` as a future the caller awaits on its own thread, for stores
     /// whose read waits on the network. `None`: use `read`, which blocks.
     /// `write` as a future, for stores whose write waits on the network:
-    /// a PUT awaits it on its HTTP worker instead of parking a thread.
-    /// `None` means the store has no async path and the caller uses `write`.
-    fn write_async(&self, _user_id: &str, _bucket: &str, _data: Vec<u8>) -> Option<futures::future::LocalBoxFuture<'static, Result<(u64, u64), String>>> {
-        None
+    /// a PUT awaits it on its HTTP worker instead of parking a thread. It
+    /// takes the buffer, so the store can keep it without a copy. `Err`
+    /// hands the buffer back: the store has no async path and the caller
+    /// uses `write`.
+    fn write_async(&self, _user_id: &str, _bucket: &str, data: Vec<u8>) -> Result<futures::future::LocalBoxFuture<'static, Result<(u64, u64), String>>, Vec<u8>> {
+        Err(data)
     }
 
     fn read_async(&self, _user_id: &str, _bucket: &str, _offset: u64, _size: u64) -> Option<futures::future::LocalBoxFuture<'static, Result<bytes::Bytes, String>>> {
@@ -120,9 +122,10 @@ pub async fn read_any(store: Arc<dyn Storage>, user_id: String, bucket: String, 
 /// Writes through the store's async path when it has one, else on the
 /// blocking pool. Returns once the bytes are durable.
 pub async fn write_any(store: Arc<dyn Storage>, user_id: String, bucket: String, data: Vec<u8>) -> Result<(u64, u64), String> {
-    if let Some(fut) = store.write_async(&user_id, &bucket, data.clone()) {
-        return fut.await;
-    }
+    let data = match store.write_async(&user_id, &bucket, data) {
+        Ok(fut) => return fut.await,
+        Err(data) => data,
+    };
     actix_web::web::block(move || store.write(&user_id, &bucket, &data).map_err(|e| e.to_string()))
         .await
         .map_err(|e| format!("blocking write task failed: {e}"))?
@@ -150,5 +153,23 @@ mod locator_tests {
         assert_eq!((tag(0), tag(99), tag(100)), (Some(1), Some(1), None));
         assert_eq!((tag(1000), tag(1050), tag(1100)), (Some(2), Some(2), None));
         assert_eq!(tag(5000), None, "a chunk without a locator has none");
+    }
+}
+
+#[cfg(test)]
+mod write_async_tests {
+    use super::*;
+
+    /// A store with no async path hands the caller its buffer back, the
+    /// same allocation, so the blocking write needs no copy.
+    #[test]
+    fn a_store_without_an_async_write_hands_the_buffer_back() {
+        let store = mock_store::MockBinaryStore::new();
+        let data = vec![1u8; 1 << 20];
+        let ptr = data.as_ptr();
+        match store.write_async("u", "b", data) {
+            Ok(_) => panic!("the mock store has no async write"),
+            Err(back) => assert_eq!(back.as_ptr(), ptr),
+        }
     }
 }

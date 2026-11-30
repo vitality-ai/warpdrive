@@ -22,6 +22,9 @@ use super::copy::s3_copy_object_handler;
 use super::multipart::{s3_upload_part_handler, s3_upload_part_copy_handler, s3_abort_multipart_upload_handler, s3_get_object_attributes_handler, s3_get_part_handler, s3_head_part_handler};
 use super::object_lock::{s3_put_object_retention_inner, s3_get_object_retention_inner, s3_put_object_legal_hold_inner, s3_get_object_legal_hold_inner, compute_retain_until};
 
+/// The most a PUT preallocates for its body from the declared length.
+const BODY_PREALLOC_MAX: usize = 64 << 20;
+
 // ---------------------------------------------------------------------------
 // PutObject  PUT /s3/{bucket}/{key}
 // ---------------------------------------------------------------------------
@@ -173,7 +176,11 @@ pub async fn s3_put_object_handler(
 
     let store = crate::storage::object_store();
     let mut offset_size_list: Vec<(u64, u64)> = Vec::new();
-    let mut body_buf: Vec<u8> = Vec::new();
+    // Sized from the declared length, so the body is copied in once instead
+    // of again on every doubling. Capped: the header is only a hint.
+    let declared = req.headers().get("x-amz-decoded-content-length").or_else(|| req.headers().get("content-length"))
+        .and_then(|v| v.to_str().ok()).and_then(|v| v.trim().parse::<usize>().ok()).unwrap_or(0);
+    let mut body_buf: Vec<u8> = Vec::with_capacity(declared.min(BODY_PREALLOC_MAX));
 
     while let Some(chunk_result) = payload.next().await {
         let chunk = chunk_result.map_err(|e| {
@@ -185,35 +192,9 @@ pub async fn s3_put_object_handler(
         body_buf.extend_from_slice(&chunk);
     }
 
-    // One write for the whole body, not one per network chunk. The body is
-    // already buffered for the ETag, so this costs no extra memory, and on
-    // a cluster each write is a full erasure-coded round with its own
-    // replicated record: a 1 MB body used to take 20 or more of them.
-    if !body_buf.is_empty() {
-        let ctx = context.clone();
-        let store_c = Arc::clone(&store);
-        let buf = body_buf.clone();
-        // A store that writes over the network (the cluster) is awaited
-        // here. One that writes to local disk goes to the blocking pool.
-        let written = match store_c.write_async(&ctx.user_id, &ctx.bucket, buf) {
-            Some(fut) => fut.await,
-            None => {
-                let buf = body_buf.clone();
-                web::block(move || store_c.write(&ctx.user_id, &ctx.bucket, &buf).map_err(|e| e.to_string()))
-                    .await
-                    .map_err(|e| {
-                        error!("PutObject: blocking write failed bucket={} key={}: {:?}", bucket, key, e);
-                        actix_web::error::ErrorInternalServerError("storage write task failed")
-                    })?
-            }
-        };
-        let pair = written.map_err(|msg| {
-            error!("PutObject: write error bucket={} key={}: {}", bucket, key, msg);
-            actix_web::error::ErrorInternalServerError(msg)
-        })?;
-        offset_size_list.push(pair);
-    }
-
+    // The digests and checks read the body before the write, so the write
+    // can take the buffer itself instead of a copy. A body that fails a
+    // check is never stored.
     let size = body_buf.len() as u64;
     let etag = md5_etag(&body_buf);
     let last_modified = last_modified_now();
@@ -268,6 +249,17 @@ pub async fn s3_put_object_handler(
         Some(r) => Some(r),
         None => Some((ChecksumAlgorithm::Crc32c, compute_checksum(&ChecksumAlgorithm::Crc32c, &body_buf))),
     };
+
+    // One write for the whole body, not one per network chunk. On a
+    // cluster each write is a full erasure-coded round with its own
+    // replicated record: a 1 MB body used to take 20 or more of them.
+    if !body_buf.is_empty() {
+        let pair = crate::storage::write_any(Arc::clone(&store), context.user_id.clone(), context.bucket.clone(), body_buf).await.map_err(|msg| {
+            error!("PutObject: write error bucket={} key={}: {}", bucket, key, msg);
+            actix_web::error::ErrorInternalServerError(msg)
+        })?;
+        offset_size_list.push(pair);
+    }
 
     let mut metadata = Metadata::from_offset_size_list(offset_size_list);
     metadata.etag = Some(etag.clone());

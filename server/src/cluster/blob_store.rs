@@ -33,7 +33,7 @@ use std::collections::HashMap;
 use std::io;
 use std::sync::Arc;
 
-use super::blob_io::{read_blob, write_blob, BlobPlacement};
+use super::blob_io::{read_blob, write_blob, write_blob_owned, BlobPlacement};
 use super::bridge;
 use warp_meta_store::{BitcaskEngine, Engine};
 use crate::storage::Storage;
@@ -308,18 +308,18 @@ impl Storage for ClusterBlobStore {
     /// Reserves the addresses in place, then returns the shard writes as a
     /// future the PUT awaits on its HTTP worker. Each shard write goes over
     /// the network, a node's own included, so the future never blocks.
-    fn write_async(&self, user_id: &str, bucket: &str, data: Vec<u8>) -> Option<futures::future::LocalBoxFuture<'static, Result<(u64, u64), String>>> {
+    fn write_async(&self, user_id: &str, bucket: &str, data: Vec<u8>) -> Result<futures::future::LocalBoxFuture<'static, Result<(u64, u64), String>>, Vec<u8>> {
         let len = data.len() as u64;
         let base = match self.alloc.allocate(user_id, bucket, len.max(1)) {
             Ok(b) => b,
-            Err(e) => return Some(Box::pin(std::future::ready(Err(e.to_string())))),
+            Err(e) => return Ok(Box::pin(std::future::ready(Err(e.to_string())))),
         };
         let Some(state) = bridge::state() else {
-            return Some(Box::pin(std::future::ready(Err("cluster state not installed".to_string()))));
+            return Ok(Box::pin(std::future::ready(Err("cluster state not installed".to_string()))));
         };
         let (user, bucket) = (user_id.to_string(), bucket.to_string());
-        Some(Box::pin(async move {
-            let placement = write_blob(&state, &user, &blob_bucket(&bucket), &blob_key(base), &data).await.map_err(|e| e.to_string())?;
+        Ok(Box::pin(async move {
+            let placement = write_blob_owned(&state, &user, &blob_bucket(&bucket), &blob_key(base), data).await.map_err(|e| e.to_string())?;
             hand_off(BlobRef { user_id: user, bucket, base, placement });
             Ok((base, len))
         }))

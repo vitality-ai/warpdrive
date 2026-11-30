@@ -38,6 +38,12 @@ pub trait ErasureCoder: Send + Sync {
     /// shards, and computes `m` parity shards.
     fn encode(&self, data: &[u8]) -> Result<EncodedObject, EcError>;
 
+    /// `encode`, taking the data by value: with k = 1 the data becomes the
+    /// one data shard as is, with no copy.
+    fn encode_owned(&self, data: Vec<u8>) -> Result<EncodedObject, EcError> {
+        self.encode(&data)
+    }
+
     /// Reconstructs the original `original_len` bytes from whichever of the
     /// `k+m` shards are present (`None` for missing ones). Needs at least `k`.
     fn decode(&self, shards: &[Option<Vec<u8>>], original_len: usize) -> Result<Vec<u8>, EcError>;
@@ -121,6 +127,22 @@ impl ErasureCoder for ReedSolomonCoder {
 
         self.add_parity(&mut shards)?;
 
+        Ok(EncodedObject { shards, original_len })
+    }
+
+    fn encode_owned(&self, data: Vec<u8>) -> Result<EncodedObject, EcError> {
+        // With one data shard there's no split and no padding: the data is
+        // the shard. An empty body still gets `encode`'s one-byte shard.
+        if self.k != 1 || data.is_empty() {
+            return self.encode(&data);
+        }
+        let original_len = data.len();
+        let mut shards: Vec<Vec<u8>> = Vec::with_capacity(1 + self.m);
+        shards.push(data);
+        for _ in 0..self.m {
+            shards.push(vec![0u8; original_len]);
+        }
+        self.add_parity(&mut shards)?;
         Ok(EncodedObject { shards, original_len })
     }
 
@@ -283,6 +305,33 @@ mod tests {
         shards[1] = None;
         assert_eq!(coder.decode(&shards, enc.original_len).unwrap(), data);
         assert_eq!(coder.decode_owned(shards, enc.original_len).unwrap(), data);
+    }
+
+    /// `encode_owned` gives the shards `encode` gives, for every shape and
+    /// size, the empty body included.
+    #[test]
+    fn encoding_owned_data_matches_encode() {
+        let data: Vec<u8> = (0..100_003u32).map(|i| (i * 31 % 251) as u8).collect();
+        for (k, m) in [(1, 0), (1, 1), (1, 2), (2, 1), (3, 2)] {
+            let coder = ReedSolomonCoder::new(k, m).unwrap();
+            for len in [0, 1, 4096, 100_003] {
+                let a = coder.encode(&data[..len]).unwrap();
+                let b = coder.encode_owned(data[..len].to_vec()).unwrap();
+                assert_eq!((a.shards, a.original_len), (b.shards, b.original_len), "RS({k},{m}) len {len}");
+            }
+        }
+    }
+
+    #[test]
+    fn encoding_owned_data_with_one_data_shard_keeps_that_buffer() {
+        for (k, m) in [(1, 0), (1, 2)] {
+            let coder = ReedSolomonCoder::new(k, m).unwrap();
+            let data = vec![7u8; 1 << 20];
+            let ptr = data.as_ptr();
+            let enc = coder.encode_owned(data).unwrap();
+            assert_eq!(enc.shards[0].as_ptr(), ptr, "RS({k},{m}): the data is the shard, not copied");
+            assert_eq!(enc.shards.len(), k + m);
+        }
     }
 
     #[test]

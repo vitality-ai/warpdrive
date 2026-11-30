@@ -40,6 +40,12 @@ fn b64() -> base64::engine::general_purpose::GeneralPurpose {
 /// once a write quorum holds them. Small bodies are returned inline
 /// instead, with no shard round.
 pub async fn write_blob(state: &ClusterState, user_id: &str, bucket: &str, key: &str, body: &[u8]) -> Result<BlobPlacement, Error> {
+    write_blob_owned(state, user_id, bucket, key, body.to_vec()).await
+}
+
+/// `write_blob`, taking the body by value: with k = 1 the body becomes the
+/// one data shard as is, with no copy.
+pub async fn write_blob_owned(state: &ClusterState, user_id: &str, bucket: &str, key: &str, body: Vec<u8>) -> Result<BlobPlacement, Error> {
     let (k, m) = (state.ec.k(), state.ec.m());
     let max_inline = super::coordinator::inline_max_bytes();
     if max_inline > 0 && body.len() <= max_inline {
@@ -49,7 +55,7 @@ pub async fn write_blob(state: &ClusterState, user_id: &str, bucket: &str, key: 
             m,
             wire_key: String::new(),
             len: body.len() as u64,
-            inline: Some(base64::Engine::encode(&b64(), body)),
+            inline: Some(base64::Engine::encode(&b64(), &body)),
         });
     }
 
@@ -67,7 +73,8 @@ pub async fn write_blob(state: &ClusterState, user_id: &str, bucket: &str, key: 
     }
 
     let chosen = state.placement.place(bucket, key, &peers, k, m);
-    let encoded = state.ec.encode(body).map_err(|e| ErrorInternalServerError(e.to_string()))?;
+    let len = body.len() as u64;
+    let encoded = state.ec.encode_owned(body).map_err(|e| ErrorInternalServerError(e.to_string()))?;
     // A fresh version per write (#151): a retried or racing write never
     // lands on shards another placement still points at.
     let wire_key = versioned_key(key, &new_version_id());
@@ -87,7 +94,7 @@ pub async fn write_blob(state: &ClusterState, user_id: &str, bucket: &str, key: 
     if acked < required {
         return Err(ErrorInternalServerError(format!("write quorum not met: {acked}/{required} nodes stored a shard (RS({k},{m}))")));
     }
-    Ok(BlobPlacement { shard_peers: chosen, k, m, wire_key, len: body.len() as u64, inline: None })
+    Ok(BlobPlacement { shard_peers: chosen, k, m, wire_key, len, inline: None })
 }
 
 /// Reads a blob back: inline bytes, or any `k` shards decoded.
