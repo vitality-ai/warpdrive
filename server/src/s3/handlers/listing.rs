@@ -471,8 +471,7 @@ pub async fn s3_delete_objects_handler(
 
         let has_cond = obj_req.etag.is_some() || obj_req.last_modified_time.is_some() || obj_req.size.is_some();
 
-        if has_cond && db.check_key(&bucket, key)? {
-            let meta = db.get_object_full(&bucket, key)?;
+        if let Some(meta) = if has_cond { db.get_object_if_exists(&bucket, key)? } else { None } {
             let mut failed = false;
 
             if !failed {

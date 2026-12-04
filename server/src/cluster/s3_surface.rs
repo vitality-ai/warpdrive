@@ -237,8 +237,9 @@ pub async fn cluster_s3_put_object_authenticated(
     if if_match.is_some() || if_none_match.is_some() {
         let db = cluster_metadata_service(&state, &user_id)?;
         let resource = format!("/{}/{}", bucket, key);
-        let obj_exists = db.check_key(&bucket, &key)?;
-        let cur_etag = if obj_exists { db.get_object_full(&bucket, &key)?.etag.unwrap_or_default() } else { String::new() };
+        let cur = db.get_object_if_exists(&bucket, &key)?;
+        let obj_exists = cur.is_some();
+        let cur_etag = cur.and_then(|m| m.etag).unwrap_or_default();
         if let Some(ref im) = if_match {
             if !obj_exists {
                 return Err(s3_err(StatusCode::NOT_FOUND, "NoSuchKey", "The specified key does not exist.", &key));

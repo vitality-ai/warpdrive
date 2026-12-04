@@ -294,11 +294,11 @@ pub async fn s3_upload_part_copy_handler(
                                     "The source key does not exist", &format!("/{}/{}", src_bucket, src_key))),
         }
     } else {
-        if !db.check_key(&src_bucket, &src_key)? {
-            return Ok(s3_error(StatusCode::NOT_FOUND, "NoSuchKey",
-                               "The source key does not exist", &format!("/{}/{}", src_bucket, src_key)));
+        match db.get_object_if_exists(&src_bucket, &src_key)? {
+            Some(m) => m,
+            None => return Ok(s3_error(StatusCode::NOT_FOUND, "NoSuchKey",
+                                       "The source key does not exist", &format!("/{}/{}", src_bucket, src_key))),
         }
-        db.get_object_full(&src_bucket, &src_key)?
     };
     let src_size = src_meta.size;
     let src_extents = src_meta.to_offset_size_list();
@@ -401,12 +401,9 @@ pub async fn s3_complete_multipart_upload_handler(
         .and_then(|v| v.to_str().ok()).map(|s| s.trim().to_string());
     if if_match_cmu.is_some() || if_none_match_cmu.is_some() {
         let resource = format!("/{}/{}", bucket, key);
-        let obj_exists = db.check_key(&bucket, &key)?;
-        let cur_etag = if obj_exists {
-            db.get_object_full(&bucket, &key)?.etag.unwrap_or_default()
-        } else {
-            String::new()
-        };
+        let cur = db.get_object_if_exists(&bucket, &key)?;
+        let obj_exists = cur.is_some();
+        let cur_etag = cur.and_then(|m| m.etag).unwrap_or_default();
         if let Some(ref im) = if_match_cmu {
             if !obj_exists {
                 return Ok(s3_error(StatusCode::NOT_FOUND, "NoSuchKey",
@@ -795,11 +792,11 @@ pub(super) async fn s3_get_object_attributes_handler(bucket: &str, key: &str, re
     let meta = if let Some(ref vid) = version_id {
         db.get_object_version(bucket, key, vid)?
     } else {
-        if !db.check_key(bucket, key)? {
-            return Ok(s3_error(StatusCode::NOT_FOUND, "NoSuchKey",
-                               "The specified key does not exist", &format!("/{}/{}", bucket, key)));
+        match db.get_object_if_exists(bucket, key)? {
+            Some(m) => m,
+            None => return Ok(s3_error(StatusCode::NOT_FOUND, "NoSuchKey",
+                                       "The specified key does not exist", &format!("/{}/{}", bucket, key))),
         }
-        db.get_object_full(bucket, key)?
     };
     let etag_raw = meta.etag.as_deref().map(normalize_etag).unwrap_or("").to_string();
 
@@ -914,12 +911,10 @@ pub(super) async fn s3_get_part_handler(bucket: &str, key: &str, part_num: i32, 
     let db = MetadataService::new(&auth_result.user_id)?;
     if let Err(resp) = require_bucket(&db, bucket) { return Ok(resp); }
 
-    if !db.check_key(bucket, key)? {
+    let Some(meta) = db.get_object_if_exists(bucket, key)? else {
         return Ok(s3_error(StatusCode::NOT_FOUND, "NoSuchKey",
                            "The specified key does not exist", &format!("/{}/{}", bucket, key)));
-    }
-
-    let meta = db.get_object_full(bucket, key)?;
+    };
     let etag = meta.etag.clone().unwrap_or_default();
     let content_type = meta.content_type.clone().unwrap_or_else(|| "application/octet-stream".into());
 
@@ -1014,12 +1009,10 @@ pub(super) async fn s3_head_part_handler(bucket: &str, key: &str, part_num: i32,
     let db = MetadataService::new(&auth_result.user_id)?;
     if let Err(resp) = require_bucket(&db, bucket) { return Ok(resp); }
 
-    if !db.check_key(bucket, key)? {
+    let Some(meta) = db.get_object_if_exists(bucket, key)? else {
         return Ok(s3_error(StatusCode::NOT_FOUND, "NoSuchKey",
                            "The specified key does not exist", &format!("/{}/{}", bucket, key)));
-    }
-
-    let meta = db.get_object_full(bucket, key)?;
+    };
     let etag = meta.etag.clone().unwrap_or_default();
     let content_type = meta.content_type.clone().unwrap_or_else(|| "application/octet-stream".into());
 

@@ -81,11 +81,11 @@ pub async fn s3_copy_object_handler(
                                     &format!("/{}/{}", src_bucket, src_key))),
         }
     } else {
-        if !db.check_key(&src_bucket, &src_key)? {
-            return Ok(s3_error(StatusCode::NOT_FOUND, "NoSuchKey",
-                               "The source key does not exist", &format!("/{}/{}", src_bucket, src_key)));
+        match db.get_object_if_exists(&src_bucket, &src_key)? {
+            Some(m) => m,
+            None => return Ok(s3_error(StatusCode::NOT_FOUND, "NoSuchKey",
+                                       "The source key does not exist", &format!("/{}/{}", src_bucket, src_key))),
         }
-        db.get_object_full(&src_bucket, &src_key)?
     };
 
     let copy_if_match = req.headers().get("x-amz-copy-source-if-match")

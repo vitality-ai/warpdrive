@@ -163,6 +163,12 @@ impl MetadataService {
         web_block_keep_status(move || store.delete_bucket_lifecycle(&b)).await
     }
 
+    /// The latest version's metadata, or `None` when the key has no live
+    /// version. One lookup, where `check_key` then `get_object_full` is two.
+    pub fn get_object_if_exists(&self, bucket: &str, key: &str) -> Result<Option<Metadata>, Error> {
+        self.store.get_metadata_if_exists(&self.user, bucket, key)
+    }
+
     /// Read a fully-populated Metadata object (S3 GET / HEAD path).
     pub fn get_object_full(&self, bucket: &str, key: &str) -> Result<Metadata, Error> {
         self.store.get_metadata(&self.user, bucket, key)
@@ -536,6 +542,27 @@ mod tests {
         service.delete_metadata("default", key).unwrap();
         assert!(!service.check_key("default", key).unwrap());
 
+        env::remove_var("METADATA_BACKEND");
+    }
+
+    /// Through the trait's default (`object_exists`, then `get_metadata`),
+    /// `get_object_if_exists` answers what `check_key` then
+    /// `get_object_full` answered.
+    #[test]
+    fn get_object_if_exists_answers_as_check_key_then_get_object_full() {
+        env::set_var("METADATA_BACKEND", "mock");
+        let service = MetadataService::new("test_user_if_exists").unwrap();
+        service.create_bucket("default").unwrap();
+        let key = "k";
+        let two = |s: &MetadataService| s.check_key("default", key).unwrap().then(|| s.get_object_full("default", key).unwrap());
+        assert_eq!(service.get_object_if_exists("default", key).unwrap(), None);
+        assert_eq!(two(&service), None);
+        service.write_metadata("default", key, &serialize_offset_size(&vec![(1u64, 2u64)]).unwrap()).unwrap();
+        let one = service.get_object_if_exists("default", key).unwrap();
+        assert!(one.is_some());
+        assert_eq!(one, two(&service));
+        service.delete_metadata("default", key).unwrap();
+        assert_eq!(service.get_object_if_exists("default", key).unwrap(), None);
         env::remove_var("METADATA_BACKEND");
     }
 }

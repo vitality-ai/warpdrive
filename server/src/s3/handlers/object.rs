@@ -109,12 +109,9 @@ pub async fn s3_put_object_handler(
         .and_then(|v| v.to_str().ok()).map(|s| s.trim().to_string());
     if if_match_put.is_some() || if_none_match_put.is_some() {
         let resource = format!("/{}/{}", bucket, key);
-        let obj_exists = db.check_key(&bucket, &key)?;
-        let cur_etag = if obj_exists {
-            db.get_object_full(&bucket, &key)?.etag.unwrap_or_default()
-        } else {
-            String::new()
-        };
+        let cur = db.get_object_if_exists(&bucket, &key)?;
+        let obj_exists = cur.is_some();
+        let cur_etag = cur.and_then(|m| m.etag).unwrap_or_default();
         if let Some(ref im) = if_match_put {
             if !obj_exists {
                 return Ok(s3_error(StatusCode::NOT_FOUND, "NoSuchKey",
@@ -432,12 +429,10 @@ pub async fn s3_get_object_handler(
 
     if let Err(resp) = require_bucket(&db, &bucket) { return Ok(resp); }
 
-    if !db.check_key(&bucket, &key)? {
+    let Some(meta) = db.get_object_if_exists(&bucket, &key)? else {
         return Ok(s3_error(StatusCode::NOT_FOUND, "NoSuchKey",
                            "The specified key does not exist", &format!("/{}/{}", bucket, key)));
-    }
-
-    let meta = db.get_object_full(&bucket, &key)?;
+    };
     let total_size = meta.size;
     let etag = meta.etag.clone().unwrap_or_default();
     let content_type = meta.content_type.clone().unwrap_or_else(|| "application/octet-stream".into());
@@ -676,8 +671,8 @@ pub async fn s3_head_object_handler(
 
     if let Err(resp) = require_bucket(&db, &bucket) { return Ok(resp); }
 
-    if !db.check_key(&bucket, &key)? {
-        // `check_key` excludes delete markers (a marker-current key doesn't
+    let Some(meta) = db.get_object_if_exists(&bucket, &key)? else {
+        // `get_object_if_exists` excludes delete markers (a marker-current key doesn't
         // "exist" for a plain GET/HEAD) -- but real S3 still echoes
         // `x-amz-delete-marker: true` (and the marker's own version id) on
         // that 404, so a client can tell "deleted via a marker, older
@@ -697,9 +692,8 @@ pub async fn s3_head_object_handler(
             }
         }
         return Ok(not_found);
-    }
+    };
 
-    let meta = db.get_object_full(&bucket, &key)?;
     let etag = meta.etag.clone().unwrap_or_default();
     let content_type = meta.content_type.clone().unwrap_or_else(|| "application/octet-stream".into());
     let last_modified = meta.last_modified.clone().unwrap_or_default();
@@ -831,10 +825,8 @@ pub async fn s3_delete_object_handler(
     let if_size_del = req.headers().get("x-amz-if-match-size")
         .and_then(|v| v.to_str().ok()).map(|s| s.trim().to_string());
     let resource = format!("/{}/{}", bucket, key);
-    if (if_match_del.is_some() || if_mtime_del.is_some() || if_size_del.is_some())
-        && db.check_key(&bucket, &key)?
-    {
-        let meta = db.get_object_full(&bucket, &key)?;
+    let conditional = if_match_del.is_some() || if_mtime_del.is_some() || if_size_del.is_some();
+    if let Some(meta) = if conditional { db.get_object_if_exists(&bucket, &key)? } else { None } {
         if let Some(ref im) = if_match_del {
             if im != "*" && normalize_etag(im) != normalize_etag(meta.etag.as_deref().unwrap_or("")) {
                 return Ok(s3_precondition_failed(&resource));
@@ -889,12 +881,10 @@ pub async fn s3_delete_object_handler(
             resp.insert_header(("x-amz-version-id", version_id));
         }
         VersioningDeleteResult::Deleted => {
-            if db.check_key(&bucket, &key).unwrap_or(false) {
-                if let Ok(existing) = db.get_object_full(&bucket, &key) {
-                    let extents = existing.to_offset_size_list();
-                    if !extents.is_empty() {
-                        db.queue_deletion(&bucket, &key, &extents).ok();
-                    }
+            if let Ok(Some(existing)) = db.get_object_if_exists(&bucket, &key) {
+                let extents = existing.to_offset_size_list();
+                if !extents.is_empty() {
+                    db.queue_deletion(&bucket, &key, &extents).ok();
                 }
                 StorageService::new().delete_object(&context, &key).ok();
             }
