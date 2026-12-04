@@ -2,15 +2,15 @@ Package: warpdrive
 Version: 1.0.0-beta-1
 Architecture: amd64
 Maintainer: Tejas ChandraShekarRaju <tchandrashekar@acm.org>
-Installed-Size: 23721
+Installed-Size: 23744
 Depends: libc6 (>= 2.38), libsqlite3-0 (>= 3.5.9), libstdc++6 (>= 14)
 Priority: optional
 Section: utils
 Filename: pool/main/w/warpdrive/warpdrive_1.0.0-beta-1_amd64.deb
-Size: 7011316
-SHA256: d47438bdb78325fbadd4579f524247559987a3d4243ac5385b5c1e92e90deb4b
-SHA1: 08f3087d60fb4c071aee85e5208f773397dc700a
-MD5sum: 7d64bc836fe187a7995495c2726058f6
+Size: 7024896
+SHA256: b6dc79333beebbc1dd0ffd7bb841834e76a893575f478cc3b4ee699b670ea819
+SHA1: c97659c042be2691165ec1f77e19619c2b7b1484
+MD5sum: f5483a9f70dfba06e4373151eed2b0f8
 Description: Self-hosted S3-compatible object storage server
  Warpdrive is a self-hosted S3-compatible object storage server.
  Drop-in replacement for AWS S3, works with any S3 SDK out of the box.
