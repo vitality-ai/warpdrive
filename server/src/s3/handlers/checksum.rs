@@ -4,7 +4,7 @@ use actix_web::HttpRequest;
 use base64::{engine::general_purpose::STANDARD as B64, Engine as _};
 use sha2::{Sha256, Digest};
 use sha1::Sha1;
-use crc::{Crc, CRC_32_ISCSI, Algorithm};
+use crc::{Crc, Algorithm};
 
 const CRC_64_NVME_ALGO: Algorithm<u64> = Algorithm {
     width: 64,
@@ -118,10 +118,11 @@ pub fn compute_checksum(algo: &ChecksumAlgorithm, data: &[u8]) -> String {
             let crc = crc32fast::hash(data);
             B64.encode(crc.to_be_bytes())
         }
-        ChecksumAlgorithm::Crc32c => {
-            let crc = Crc::<u32>::new(&CRC_32_ISCSI);
-            B64.encode(crc.checksum(data).to_be_bytes())
-        }
+        // The `crc32c` crate uses the SSE4.2 `crc32` instruction (and ARM's
+        // CRC extension) when the CPU has it. The `crc` crate's default reads
+        // one table entry per byte: 47 times slower on GCP n2, where it took
+        // 30% of a 1 MB PUT's CPU.
+        ChecksumAlgorithm::Crc32c => B64.encode(crc32c::crc32c(data).to_be_bytes()),
         ChecksumAlgorithm::Crc64Nvme => {
             let crc = Crc::<u64>::new(&CRC_64_NVME_ALGO);
             B64.encode(crc.checksum(data).to_be_bytes())
@@ -148,3 +149,33 @@ pub fn compute_composite_checksum(algo: &ChecksumAlgorithm, part_checksums: &[St
     format!("{}-{}", hash_b64, part_checksums.len())
 }
 
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The CRC-32C check value from the catalogue of parametrised CRCs, and
+    /// the empty body.
+    #[test]
+    fn crc32c_matches_the_known_values() {
+        assert_eq!(compute_checksum(&ChecksumAlgorithm::Crc32c, b"123456789"), B64.encode(0xE306_9283u32.to_be_bytes()));
+        assert_eq!(compute_checksum(&ChecksumAlgorithm::Crc32c, b""), "AAAAAA==");
+    }
+
+    /// Same values as the table-driven `crc` crate the server used before,
+    /// at every length up to 4 KB plus 1 MB, and at unaligned starts, so the
+    /// vector paths and their tails are all covered.
+    #[test]
+    fn crc32c_matches_the_previous_implementation() {
+        let old = Crc::<u32>::new(&crc::CRC_32_ISCSI);
+        let data: Vec<u8> = (0..(1usize << 20) + 64).map(|i| (i.wrapping_mul(2_654_435_761) >> 13) as u8).collect();
+        let mut cases: Vec<(usize, usize)> = (0..=4096).map(|n| (0, n)).collect();
+        cases.extend((1..64).map(|o| (o, 4096 + o)));
+        cases.push((0, 1 << 20));
+        cases.push((7, 1 << 20));
+        for (start, len) in cases {
+            let d = &data[start..start + len];
+            assert_eq!(compute_checksum(&ChecksumAlgorithm::Crc32c, d), B64.encode(old.checksum(d).to_be_bytes()), "start {start}, len {len}");
+        }
+    }
+}
